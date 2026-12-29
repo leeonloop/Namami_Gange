@@ -1,75 +1,395 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Namami Gange — Ganga Water Quality Forecasting</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f0f7f5;color:#14332c}
-header{background:linear-gradient(120deg,#0b6e5d,#14919b);color:#fff;padding:20px 28px}
-header h1{margin:0;font-size:26px} header p{margin:4px 0 0;opacity:.9}
-main{max-width:1100px;margin:20px auto;padding:0 16px 40px}
-.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.07)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.metric{background:#eef7f4;border-radius:10px;padding:12px}.metric b{font-size:22px;display:block}
-select,button,input{padding:10px;border-radius:8px;border:1px solid #bcd;font-size:15px}
-button{background:#0b6e5d;color:#fff;border:none;cursor:pointer}
-.alert{padding:9px 12px;border-radius:8px;margin:6px 0;background:#fff4e0}
-.alert.critical{background:#ffe3e3}.badge{display:inline-block;padding:3px 10px;border-radius:20px;background:#dff3ec;margin:2px}
-#chatlog{max-height:340px;overflow:auto}.msg{margin:10px 0;padding:10px;border-radius:10px;background:#f2f6f5;white-space:pre-wrap}
-.msg.user{background:#dff3ec;text-align:right}.src{font-size:12px;color:#567}
-canvas{width:100%;height:260px}
-</style></head><body>
-<header><h1>🌊 Namami Gange</h1><p>SIH-1694 · AI-Driven Ganga Water Quality Forecasting · RAG + LLM Assistant</p></header>
+  :root{
+    --teal:#0e5a52; --teal-dark:#0b3d3a; --teal-soft:#e7f0ed;
+    --saffron:#c96a1b; --bg:#f4f6f5; --card:#fff; --ink:#17211f;
+    --muted:#64716c; --border:#dce3e0;
+    --good:#2e7d4f; --good-bg:#e6f2ea;
+    --watch:#a86a12; --watch-bg:#faf0dd;
+    --poor:#b03a2e; --poor-bg:#f9e8e6;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+  header{background:var(--teal-dark);color:#fff;border-top:4px solid var(--saffron)}
+  .header-inner{max-width:1080px;margin:0 auto;padding:22px 20px 20px}
+  header h1{margin:0;font-size:26px;letter-spacing:.2px}
+  header p{margin:4px 0 0;color:#cfe3de;font-size:14px}
+  header .meta{margin-top:8px;color:#8fb5ad;font-size:12px}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 44px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 14px}
+  h2{font-size:16px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+  .label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+  .controls .field{display:flex;flex-direction:column;gap:6px}
+  select,input{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff;color:var(--ink)}
+  select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  button{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.45;cursor:default}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .hero-station{font-size:19px;font-weight:700}
+  .hero-date{color:var(--muted);font-size:12px;margin-top:2px}
+  .pill{color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
+  .hero-main{display:flex;align-items:center;gap:16px;margin-top:14px}
+  .wqi{font-size:56px;font-weight:800;line-height:1}
+  .scale{position:relative;display:flex;height:8px;border-radius:4px;margin-top:16px}
+  .scale div{height:8px}
+  .scale .marker{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:2px}
+  .scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:6px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .badge{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;text-transform:capitalize}
+  .badge.yes{background:var(--good-bg);color:var(--good)}
+  .badge.no{background:var(--poor-bg);color:var(--poor)}
+  .alert{border-left:3px solid var(--watch);background:var(--watch-bg);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:13px}
+  .alert.critical{border-left-color:var(--poor);background:var(--poor-bg)}
+  .alert .level{display:block;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted);margin-bottom:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .metric{border:1px solid var(--border);border-radius:10px;padding:12px}
+  .metric .top{display:flex;justify-content:space-between;align-items:center}
+  .metric .name{color:var(--muted);font-size:12px;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .metric .value{font-size:21px;font-weight:700;margin-top:6px}
+  .metric .unit{font-size:12px;font-weight:500;color:var(--muted)}
+  .metric .status{font-size:12px;font-weight:600;margin-top:4px}
+  canvas{width:100%;height:260px;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
+  .legend .swatch{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:8px;border-bottom:1px solid var(--border)}
+  td{padding:8px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:var(--bg)}
+  .anomaly{border-top:1px solid var(--border);padding:9px 0;font-size:13px}
+  .anomaly:first-of-type{border-top:none}
+  .anomaly .date{font-weight:700;color:var(--watch);font-size:12px;display:block;margin-bottom:2px}
+  .empty{color:var(--muted);font-size:13px}
+  .error{background:var(--poor-bg);border-radius:12px;padding:14px;margin-bottom:14px;display:none}
+  .error b{color:var(--poor)}
+  #chatlog{max-height:360px;overflow:auto;margin-bottom:12px}
+  .msg{max-width:88%;padding:11px 13px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.5;white-space:pre-wrap}
+  .msg.ai{background:#fff;border:1px solid var(--border)}
+  .msg.user{background:var(--teal);color:#fff;margin-left:auto}
+  .msg.err{background:var(--poor-bg)}
+  .sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .src-chip{background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:3px 9px;font-size:11px}
+  .mode{color:var(--muted);font-size:11px;margin-top:8px}
+  .suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .suggestion{background:#fff;color:var(--teal);border:1px solid var(--border);font-weight:500;font-size:13px;padding:8px 12px}
+  .chat-row{display:flex;gap:8px}
+  .chat-row input{flex:1}
+  footer{color:var(--muted);font-size:12px;line-height:1.6;text-align:center;padding:6px 12px}
+  @media (max-width:640px){ .wqi{font-size:44px} .msg{max-width:96%} }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>Namami Gange</h1>
+    <p>Ganga Water Quality Forecasting System</p>
+    <p class="meta">SIH-1694 · Monitoring dashboard · ML forecast + RAG assistant</p>
+  </div>
+</header>
 <main>
-<div class="card"><label>Monitoring station: </label><select id="station"></select>
-<label> Forecast days: </label><select id="days"><option>7</option><option>14</option><option>30</option></select>
-<span id="meta" class="src"></span></div>
-<div class="card"><h2 id="title">Current Water Quality</h2><div class="grid" id="cards"></div>
-<div id="suit"></div><div id="alerts"></div></div>
-<div class="card"><h2>Forecast — Water Quality Index</h2><canvas id="chart" width="1000" height="260"></canvas>
-<div id="forecastTable" class="src"></div></div>
-<div class="card"><h2>Anomaly Alerts (last year)</h2><div id="anomalies">Loading…</div></div>
-<div class="card"><h2>Ask Namami Gange 🤖</h2><div id="chatlog"></div>
-<input id="q" style="width:75%" placeholder="Is water safe for bathing here? Why is BOD high in Kanpur?"/>
-<button onclick="ask()">Ask</button></div>
-<p class="src">Demo dataset is synthetic, modelled on CPCB Ganga monitoring patterns — not real CPCB data.</p>
+  <div class="error" id="error"><b>Backend not reachable.</b> <span id="errorText"></span></div>
+
+  <div class="card controls">
+    <div class="field">
+      <label class="label" for="station">Monitoring station</label>
+      <select id="station"></select>
+    </div>
+    <div class="field">
+      <label class="label" for="days">Forecast period</label>
+      <select id="days"><option>7</option><option>14</option><option>30</option></select>
+    </div>
+  </div>
+
+  <div class="card" id="heroCard">
+    <div class="hero-top">
+      <div>
+        <div class="hero-station" id="heroStation">Loading…</div>
+        <div class="hero-date" id="heroDate"></div>
+      </div>
+      <span class="pill" id="categoryPill"></span>
+    </div>
+    <div class="hero-main">
+      <div class="wqi" id="wqiValue">—</div>
+      <div>
+        <div style="font-weight:600;font-size:14px">Water Quality Index</div>
+        <div class="sub" style="margin:2px 0 0">Scale 0–100 · higher is cleaner</div>
+      </div>
+    </div>
+    <div class="scale" aria-hidden="true">
+      <div style="flex:40;background:var(--poor-bg)"></div>
+      <div style="flex:20;background:var(--watch-bg)"></div>
+      <div style="flex:20;background:#f3e2c7"></div>
+      <div style="flex:20;background:var(--good-bg)"></div>
+      <div class="marker" id="scaleMarker" style="left:50%"></div>
+    </div>
+    <div class="scale-labels"><span>Very Poor</span><span>Poor</span><span>Moderate</span><span>Good</span></div>
+    <p class="label" style="margin:16px 0 0">Suitable for</p>
+    <div class="badges" id="suit"></div>
+    <div id="alerts"></div>
+  </div>
+
+  <div class="card">
+    <h2>Parameters</h2>
+    <p class="sub">Status from CPCB-style sub-scores computed by the backend</p>
+    <div class="grid" id="cards"></div>
+  </div>
+
+  <div class="card">
+    <h2>Water Quality Index trend</h2>
+    <p class="sub" id="chartSub">Observed last 30 days and forecast</p>
+    <canvas id="chart" width="1000" height="260"></canvas>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--teal)"></span>Observed</span>
+      <span><span class="swatch" style="background:var(--saffron)"></span>Forecast</span>
+      <span><span class="swatch" style="background:var(--saffron);opacity:.25"></span>Confidence range</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Forecast detail</h2>
+    <p class="sub" id="modelLine"></p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Date</th><th>WQI</th><th>Category</th><th>DO (mg/L)</th><th>BOD (mg/L)</th><th>pH</th><th>Turbidity (NTU)</th></tr></thead>
+        <tbody id="forecastBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Anomaly alerts</h2>
+    <p class="sub">Unusual readings detected in the last year (rolling z-score)</p>
+    <div id="anomalies" class="empty">Loading…</div>
+  </div>
+
+  <div class="card">
+    <h2>Water quality assistant</h2>
+    <p class="sub">Answers are grounded in the station data and reference documents, with sources cited.</p>
+    <div class="suggestions" id="suggestions"></div>
+    <div id="chatlog"></div>
+    <div class="chat-row">
+      <input id="q" placeholder="Ask about this station"/>
+      <button id="askBtn" onclick="ask()">Ask</button>
+    </div>
+  </div>
+
+  <footer>
+    Demo dataset is synthetic, modelled on CPCB Ganga monitoring patterns — not real CPCB data.
+    Suitability checks are simplified guidance only.
+  </footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-async function api(p,opt){const r=await fetch(p,opt);return r.json()}
-async function loadStations(){const d=await api('/api/stations');
- $('station').innerHTML=d.stations.map(s=>`<option value="${s.station_id}">${s.station_name}, ${s.state} — WQI ${s.latest_wqi} (${s.latest_category})</option>`).join('');
- $('station').value='varanasi'; refresh();}
-async function refresh(){const sid=$('station').value,days=$('days').value;
- const cur=await api(`/api/stations/${sid}/current`);
- const fc=await api(`/api/stations/${sid}/forecast?days=${days}`);
- const an=await api(`/api/stations/${sid}/anomalies`);
- const s=cur.station;
- $('title').textContent=`${s.station_name} — ${s.date} (${s.season})`;
- $('cards').innerHTML=[['WQI',cur.wqi+' · '+cur.category],['pH',s.ph],['DO mg/L',s.do_mg_l],['BOD mg/L',s.bod_mg_l],
-  ['Turbidity NTU',s.turbidity_ntu],['TDS mg/L',s.tds_mg_l],['Ammonia mg/L',s.ammonia_mg_l],['Coliform',s.total_coliform_mpn_100ml]]
-  .map(([k,v])=>`<div class="metric">${k}<b>${v}</b></div>`).join('');
- $('suit').innerHTML=Object.entries(cur.suitability).map(([k,v])=>`<span class="badge">${v?'✅':'❌'} ${k.replaceAll('_',' ')}</span>`).join('');
- $('alerts').innerHTML=cur.alerts.map(a=>`<div class="alert ${a.level}">⚠️ ${a.message}</div>`).join('')||'<p>No active alerts.</p>';
- drawChart(cur.history_30d.map(h=>h.wqi),fc.forecast);
- $('forecastTable').textContent=fc.forecast.map(f=>`${f.date}: WQI ${f.wqi} (${f.category}), DO ${f.do_mg_l}, BOD ${f.bod_mg_l}`).join(' · ');
- $('anomalies').innerHTML=an.anomalies.length?an.anomalies.slice(0,8).map(a=>`<div class="alert">📍 ${a.date} — ${a.message}</div>`).join(''):'No anomalies detected.';}
-function drawChart(hist,fc){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
- const all=[...hist,...fc.map(f=>f.wqi)],min=Math.min(...all)-5,max=Math.max(...all)+5;
- const px=i=>40+i*(c.width-60)/(all.length-1),py=v=>c.height-30-(v-min)*(c.height-60)/(max-min);
- x.strokeStyle='#cde';x.beginPath();x.moveTo(40,py(60));x.lineTo(c.width-20,py(60));x.stroke();
- x.fillStyle='#789';x.fillText('Moderate threshold 60',44,py(60)-4);
- x.strokeStyle='#14919b';x.lineWidth=2.5;x.beginPath();
- hist.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.stroke();
- x.strokeStyle='#e07a2f';x.setLineDash([6,4]);x.beginPath();
- fc.forEach((f,i)=>{const j=hist.length+i;i?x.lineTo(px(j),py(f.wqi)):x.moveTo(px(hist.length-1),py(hist[hist.length-1]))||x.lineTo(px(j),py(f.wqi))});x.stroke();x.setLineDash([]);
- x.fillStyle='#14332c';x.fillText('— last 30 days   - - forecast',44,20);}
-async function ask(){const q=$('q').value.trim();if(!q)return;
- $('chatlog').innerHTML+=`<div class="msg user">${q}</div>`;$('q').value='';
- const d=await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({question:q,station_id:$('station').value})});
- $('chatlog').innerHTML+=`<div class="msg">${d.answer}<div class="src">Mode: ${d.mode} · Sources: ${d.sources.map(s=>s.source).join(', ')}</div></div>`;
- $('chatlog').scrollTop=1e9;}
-$('station').onchange=refresh;$('days').onchange=refresh;
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// WQI categories from the backend (app/wqi.py).
+function categoryColor(cat){
+  return {Good:'#2e7d4f', Moderate:'#a86a12', Poor:'#c65a1e'}[cat] || '#b03a2e';
+}
+// Parameter status from API sub-scores (0-100), same rule as the mobile app.
+function scoreStatus(score){
+  if (score == null) return {label:'No data', color:'#64716c'};
+  if (score >= 70) return {label:'Within range', color:'#2e7d4f'};
+  if (score >= 45) return {label:'Watch', color:'#a86a12'};
+  return {label:'Poor', color:'#b03a2e'};
+}
+const PARAMETERS = [
+  ['ph','pH',''], ['do_mg_l','Dissolved oxygen','mg/L'], ['bod_mg_l','BOD','mg/L'],
+  ['turbidity_ntu','Turbidity','NTU'], ['tds_mg_l','TDS','mg/L'],
+  ['ammonia_mg_l','Ammonia','mg/L'], ['total_coliform_mpn_100ml','Total coliform','MPN/100ml'],
+  ['temperature_c','Temperature','°C'],
+];
+function fmt(v){ return v == null ? '—' : (v >= 10000 ? Math.round(v).toLocaleString('en-IN') : v); }
+function prettyDate(iso){
+  return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN',
+    {day:'numeric', month:'short', year:'numeric'});
+}
+
+async function api(path, opt){
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error('API ' + r.status + ': ' + path);
+  return r.json();
+}
+function showError(msg){
+  $('error').style.display = msg ? 'block' : 'none';
+  $('errorText').textContent = msg || '';
+}
+
+let stationState = '';
+async function loadStations(){
+  try {
+    const d = await api('/api/stations');
+    $('station').innerHTML = d.stations.map(s =>
+      `<option value="${esc(s.station_id)}" data-state="${esc(s.state || '')}">` +
+      `${esc(s.station_name)}, ${esc(s.state || '')} — WQI ${s.latest_wqi} (${esc(s.latest_category)})</option>`
+    ).join('');
+    $('station').value = 'varanasi';
+    refresh();
+  } catch (e) {
+    showError('Start the Python backend (python3 run.py) and reload this page.');
+  }
+}
+
+async function refresh(){
+  const sid = $('station').value, days = $('days').value;
+  stationState = $('station').selectedOptions[0]?.dataset.state || '';
+  try {
+    const [cur, fc, an] = await Promise.all([
+      api(`/api/stations/${sid}/current`),
+      api(`/api/stations/${sid}/forecast?days=${days}`),
+      api(`/api/stations/${sid}/anomalies`),
+    ]);
+    showError('');
+    const s = cur.station, color = categoryColor(cur.category);
+    $('heroStation').textContent = s.station_name + (stationState ? ', ' + stationState : '');
+    $('heroDate').textContent = `${prettyDate(s.date)} · ${s.season} season`;
+    $('categoryPill').textContent = cur.category;
+    $('categoryPill').style.background = color;
+    $('wqiValue').textContent = cur.wqi;
+    $('wqiValue').style.color = color;
+    $('scaleMarker').style.left = Math.min(99, Math.max(0, cur.wqi)) + '%';
+    $('suit').innerHTML = Object.entries(cur.suitability).map(([k, v]) =>
+      `<span class="badge ${v ? 'yes' : 'no'}">${v ? 'Yes' : 'No'} · ${esc(k.replaceAll('_', ' '))}</span>`
+    ).join('');
+    $('alerts').innerHTML = cur.alerts.map(a =>
+      `<div class="alert ${esc(a.level)}"><span class="level">${esc(a.level.toUpperCase())}</span>${esc(a.message)}</div>`
+    ).join('');
+    $('cards').innerHTML = PARAMETERS.map(([key, label, unit]) => {
+      const st = (cur.sub_scores && key in cur.sub_scores)
+        ? scoreStatus(cur.sub_scores[key])
+        : {label:'Recorded', color:'#64716c'}; // e.g. temperature: no sub-score
+      return `<div class="metric"><div class="top"><span class="name">${label}</span>` +
+        `<span class="dot" style="background:${st.color}"></span></div>` +
+        `<div class="value">${fmt(s[key])}${unit ? ` <span class="unit">${unit}</span>` : ''}</div>` +
+        `<div class="status" style="color:${st.color}">${st.label}</div></div>`;
+    }).join('');
+    $('chartSub').textContent = `Observed last 30 days and ${days}-day forecast`;
+    drawChart(cur.history_30d.map(h => h.wqi), fc.forecast, days);
+    $('modelLine').textContent = fc.forecast[0]?.model ? 'Model: ' + fc.forecast[0].model : '';
+    $('forecastBody').innerHTML = fc.forecast.map(f =>
+      `<tr><td>${prettyDate(f.date)}</td>` +
+      `<td style="font-weight:700;color:${categoryColor(f.category)}">${f.wqi}</td>` +
+      `<td>${esc(f.category)}</td><td>${f.do_mg_l}</td><td>${f.bod_mg_l}</td>` +
+      `<td>${f.ph}</td><td>${f.turbidity_ntu}</td></tr>`
+    ).join('') || '<tr><td colspan="7" class="empty">No forecast available.</td></tr>';
+    $('anomalies').className = an.anomalies.length ? '' : 'empty';
+    $('anomalies').innerHTML = an.anomalies.length
+      ? an.anomalies.slice(0, 8).map(a =>
+          `<div class="anomaly"><span class="date">${prettyDate(a.date)}</span>${esc(a.message)}</div>`).join('')
+      : 'No anomalies detected at this station.';
+  } catch (e) {
+    showError('Could not load station data. Is the Python backend running?');
+  }
+}
+
+function drawChart(hist, fc, days){
+  const c = $('chart'), x = c.getContext('2d');
+  const W = c.width, H = c.height, padL = 44, padR = 16, padT = 16, padB = 30;
+  x.clearRect(0, 0, W, H);
+  const band = fc.flatMap(f => [f.wqi_ci_low, f.wqi_ci_high]).filter(v => v != null);
+  const all = [...hist, ...fc.map(f => f.wqi), ...band];
+  if (all.length < 2) return;
+  const min = Math.max(0, Math.floor((Math.min(...all) - 4) / 10) * 10);
+  const max = Math.min(100, Math.ceil((Math.max(...all) + 4) / 10) * 10);
+  const total = hist.length + fc.length;
+  const px = i => padL + i * (W - padL - padR) / (total - 1);
+  const py = v => padT + (max - v) * (H - padT - padB) / (max - min);
+  x.font = '11px system-ui';
+  [min, Math.round((min + max) / 2), max].forEach(v => {
+    x.strokeStyle = '#dce3e0'; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(padL, py(v)); x.lineTo(W - padR, py(v)); x.stroke();
+    x.fillStyle = '#64716c'; x.textAlign = 'right'; x.fillText(v, padL - 6, py(v) + 4);
+  });
+  if (min < 60 && max > 60) {
+    x.strokeStyle = '#64716c'; x.setLineDash([3, 4]);
+    x.beginPath(); x.moveTo(padL, py(60)); x.lineTo(W - padR, py(60)); x.stroke();
+    x.setLineDash([]);
+    x.fillStyle = '#64716c'; x.textAlign = 'right';
+    x.fillText('Moderate from 60', W - padR, py(60) - 5);
+  }
+  // Confidence band
+  if (fc.length) {
+    x.fillStyle = 'rgba(201,106,27,.14)';
+    x.beginPath();
+    fc.forEach((f, i) => {
+      const j = hist.length + i;
+      i ? x.lineTo(px(j), py(f.wqi_ci_high ?? f.wqi)) : x.moveTo(px(j), py(f.wqi_ci_high ?? f.wqi));
+    });
+    [...fc].reverse().forEach((f, i) => {
+      const j = total - 1 - i;
+      x.lineTo(px(j), py(f.wqi_ci_low ?? f.wqi));
+    });
+    x.closePath(); x.fill();
+  }
+  // History
+  x.strokeStyle = '#0e5a52'; x.lineWidth = 2.5; x.beginPath();
+  hist.forEach((v, i) => i ? x.lineTo(px(i), py(v)) : x.moveTo(px(i), py(v)));
+  x.stroke();
+  // Forecast (dashed, joined to last observed point)
+  x.strokeStyle = '#c96a1b'; x.setLineDash([6, 4]); x.beginPath();
+  x.moveTo(px(hist.length - 1), py(hist[hist.length - 1]));
+  fc.forEach((f, i) => x.lineTo(px(hist.length + i), py(f.wqi)));
+  x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#0e5a52';
+  x.beginPath(); x.arc(px(hist.length - 1), py(hist[hist.length - 1]), 3.5, 0, 7); x.fill();
+  if (fc.length) {
+    x.fillStyle = '#c96a1b';
+    x.beginPath(); x.arc(px(total - 1), py(fc[fc.length - 1].wqi), 3.5, 0, 7); x.fill();
+  }
+  x.fillStyle = '#64716c';
+  x.textAlign = 'left'; x.fillText('30 days ago', padL, H - 10);
+  x.textAlign = 'center'; x.fillText('Today', px(hist.length - 1), H - 10);
+  x.textAlign = 'right'; x.fillText('+' + days + ' days', W - padR, H - 10);
+}
+
+const SUGGESTIONS = [
+  'Is the water safe for bathing here?',
+  'Why is BOD high at this station?',
+  'What does the forecast say for next week?',
+];
+$('suggestions').innerHTML = SUGGESTIONS.map(s =>
+  `<button class="suggestion" onclick="askSuggestion(this)">${esc(s)}</button>`).join('');
+function askSuggestion(btn){ $('q').value = btn.textContent; ask(); }
+
+async function ask(){
+  const q = $('q').value.trim();
+  if (!q) return;
+  $('q').value = '';
+  $('suggestions').style.display = 'none';
+  $('chatlog').innerHTML += `<div class="msg user">${esc(q)}</div>`;
+  $('chatlog').scrollTop = 1e9;
+  $('askBtn').disabled = true;
+  try {
+    const d = await api('/api/chat', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q, station_id: $('station').value}),
+    });
+    const sources = (d.sources || []).map(s =>
+      `<span class="src-chip">${esc(s.source)}</span>`).join('');
+    $('chatlog').innerHTML +=
+      `<div class="msg ai">${esc(d.answer)}` +
+      (sources ? `<div class="sources">${sources}</div>` : '') +
+      `<div class="mode">${esc(d.mode)}</div></div>`;
+  } catch (e) {
+    $('chatlog').innerHTML +=
+      '<div class="msg err">Could not reach the backend. Start the Python server and try again.</div>';
+  } finally {
+    $('askBtn').disabled = false;
+    $('chatlog').scrollTop = 1e9;
+  }
+}
+$('station').onchange = refresh;
+$('days').onchange = refresh;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
 loadStations();
-</script></body></html>
+</script>
+</body>
+</html>
