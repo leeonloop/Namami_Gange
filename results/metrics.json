@@ -1,0 +1,390 @@
+{
+  "one_day_ahead": {
+    "do_mg_l": {
+      "target": "do_mg_l",
+      "horizon_days": 1,
+      "train_rows": 20104,
+      "test_rows": 5026,
+      "test_from": "2025-01-05",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 0.6886,
+          "rmse": 0.8822,
+          "r2": 0.6799
+        },
+        "ridge": {
+          "mae": 0.4572,
+          "rmse": 0.5995,
+          "r2": 0.8522
+        },
+        "extra_trees": {
+          "mae": 0.4574,
+          "rmse": 0.5949,
+          "r2": 0.8544
+        }
+      },
+      "best_model": "extra_trees"
+    },
+    "bod_mg_l": {
+      "target": "bod_mg_l",
+      "horizon_days": 1,
+      "train_rows": 20104,
+      "test_rows": 5026,
+      "test_from": "2025-01-05",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 1.0603,
+          "rmse": 1.6151,
+          "r2": 0.4944
+        },
+        "ridge": {
+          "mae": 0.7131,
+          "rmse": 1.1077,
+          "r2": 0.7622
+        },
+        "extra_trees": {
+          "mae": 0.7045,
+          "rmse": 1.0901,
+          "r2": 0.7697
+        }
+      },
+      "best_model": "extra_trees"
+    },
+    "ph": {
+      "target": "ph",
+      "horizon_days": 1,
+      "train_rows": 20104,
+      "test_rows": 5026,
+      "test_from": "2025-01-05",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 0.1749,
+          "rmse": 0.2197,
+          "r2": -0.1536
+        },
+        "ridge": {
+          "mae": 0.1199,
+          "rmse": 0.1505,
+          "r2": 0.4591
+        },
+        "extra_trees": {
+          "mae": 0.1201,
+          "rmse": 0.1506,
+          "r2": 0.4583
+        }
+      },
+      "best_model": "ridge"
+    },
+    "turbidity_ntu": {
+      "target": "turbidity_ntu",
+      "horizon_days": 1,
+      "train_rows": 20104,
+      "test_rows": 5026,
+      "test_from": "2025-01-05",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 35.3311,
+          "rmse": 59.3843,
+          "r2": 0.114
+        },
+        "ridge": {
+          "mae": 26.8327,
+          "rmse": 42.1454,
+          "r2": 0.5537
+        },
+        "extra_trees": {
+          "mae": 25.0983,
+          "rmse": 40.3652,
+          "r2": 0.5906
+        }
+      },
+      "best_model": "extra_trees"
+    },
+    "wqi": {
+      "target": "wqi",
+      "horizon_days": 1,
+      "train_rows": 20104,
+      "test_rows": 5026,
+      "test_from": "2025-01-05",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "wqi_lag1",
+        "wqi_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 4.013,
+          "rmse": 5.3987,
+          "r2": 0.8248
+        },
+        "ridge": {
+          "mae": 2.6962,
+          "rmse": 3.6483,
+          "r2": 0.92
+        },
+        "extra_trees": {
+          "mae": 2.657,
+          "rmse": 3.5948,
+          "r2": 0.9223
+        }
+      },
+      "best_model": "extra_trees"
+    }
+  },
+  "wqi_multi_horizon": {
+    "7": {
+      "target": "wqi",
+      "horizon_days": 7,
+      "train_rows": 20048,
+      "test_rows": 4998,
+      "test_from": "2025-01-01",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "wqi_lag1",
+        "wqi_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 4.1045,
+          "rmse": 5.5628,
+          "r2": 0.814
+        },
+        "ridge": {
+          "mae": 3.0432,
+          "rmse": 4.1093,
+          "r2": 0.8985
+        },
+        "extra_trees": {
+          "mae": 2.8969,
+          "rmse": 3.9325,
+          "r2": 0.9071
+        }
+      },
+      "best_model": "extra_trees"
+    },
+    "30": {
+      "target": "wqi",
+      "horizon_days": 30,
+      "train_rows": 19782,
+      "test_rows": 4942,
+      "test_from": "2024-12-13",
+      "features": [
+        "ph_lag1",
+        "ph_lag7",
+        "do_mg_l_lag1",
+        "do_mg_l_lag7",
+        "bod_mg_l_lag1",
+        "bod_mg_l_lag7",
+        "turbidity_ntu_lag1",
+        "turbidity_ntu_lag7",
+        "tds_mg_l_lag1",
+        "tds_mg_l_lag7",
+        "temperature_c_lag1",
+        "temperature_c_lag7",
+        "ammonia_mg_l_lag1",
+        "ammonia_mg_l_lag7",
+        "flow_m3_s_lag1",
+        "flow_m3_s_lag7",
+        "rainfall_mm_lag1",
+        "rainfall_mm_lag7",
+        "wqi_lag1",
+        "wqi_lag7",
+        "target_lag14",
+        "target_lag30",
+        "target_roll7_mean",
+        "target_roll7_std",
+        "target_roll30_mean",
+        "rainfall_roll7",
+        "doy_sin",
+        "doy_cos",
+        "distance_km"
+      ],
+      "models": {
+        "seasonal_naive": {
+          "mae": 4.2339,
+          "rmse": 5.5648,
+          "r2": 0.814
+        },
+        "ridge": {
+          "mae": 3.1204,
+          "rmse": 4.1596,
+          "r2": 0.896
+        },
+        "extra_trees": {
+          "mae": 2.8897,
+          "rmse": 3.9042,
+          "r2": 0.9084
+        }
+      },
+      "best_model": "extra_trees"
+    }
+  }
+}

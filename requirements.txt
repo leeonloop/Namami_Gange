@@ -1,0 +1,8 @@
+# Core (already present in most Python data environments)
+numpy>=1.26
+pandas>=2.0
+# Production API server (optional: app/server.py runs with zero installs)
+fastapi>=0.110
+uvicorn>=0.29
+# Note: scikit-learn / XGBoost are NOT required. Ridge regression and an
+# ExtraTrees-style random forest are implemented in app/ml.py with NumPy.

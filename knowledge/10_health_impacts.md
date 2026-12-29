@@ -1,0 +1,2 @@
+# Health Impacts of Polluted River Water
+Bathing in water with high coliform counts causes gastrointestinal illness, skin infections and ear infections. Drinking untreated river water spreads cholera, typhoid, hepatitis A and diarrhoeal disease. Heavy metals such as chromium from tannery waste can accumulate and cause long term organ damage. High nitrate and ammonia in drinking water is dangerous for infants. Public advisories based on forecast water quality can warn pilgrims and residents before festival bathing days when risk peaks.

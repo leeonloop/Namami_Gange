@@ -1,0 +1,1 @@
+{"expo":{"android":{"package":"com.leelam.namami-gange"},"extra":{"apiBaseUrl":"http://localhost:8000"},"ios":{"bundleIdentifier":"com.leelam.namami-gange","supportsTablet":true},"name":"Namami Gange","orientation":"portrait","platforms":["ios","android"],"slug":"namami-gange-ai","version":"1.0.0"}}
