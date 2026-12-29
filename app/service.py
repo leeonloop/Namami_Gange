@@ -73,3 +73,65 @@ def chat(question, station_id=None):
                      "Suitability: " + ", ".join(f"{k}={'yes' if v else 'no'}" for k, v in cur["suitability"].items()) + ". "
                      f"7-day WQI forecast: {[f['wqi'] for f in fc['forecast']]}.")
     return llm_chat(question, facts)
+
+
+# ------------------------------------------------------- accounts / admin
+from . import accounts  # noqa: E402
+
+
+def _station_ids():
+    return {s["station_id"] for s in stations()}
+
+
+def _generated_station_alerts(station_id):
+    """Live alerts for a subscribed station: threshold + recent anomalies."""
+    cur = current(station_id)
+    if not cur:
+        return []
+    name = cur["station"]["station_name"]
+    out = [{"title": f"{name} water quality alert", "message": a["message"],
+            "level": a.get("level", "warning"), "station_name": name}
+           for a in cur["alerts"]]
+    for anomaly in anomalies(station_id)["anomalies"][:3]:
+        out.append({"title": f"{name} anomaly detected",
+                    "message": anomaly["message"], "level": "warning",
+                    "station_name": name})
+    return out
+
+
+def admin_stats(token):
+    counts = accounts.admin_counts(token)  # raises 403 for non-admins
+    df = load_dataset()
+    summary = []
+    raw = metrics()
+    for target, info in raw.get("one_day_ahead", {}).items():
+        best = info["best_model"]
+        summary.append({"target": target, "best_model": best,
+                        "rmse": info["models"][best]["rmse"],
+                        "r2": info["models"][best]["r2"]})
+    return {**counts, "total_stations": int(df.station_id.nunique()),
+            "dataset_rows": int(len(df)),
+            "date_range": [str(df.date.min().date()),
+                           str(df.date.max().date())],
+            "metrics_summary": summary}
+
+
+def admin_anomalies(token, limit=50):
+    accounts.require_admin(token)
+    out = []
+    for station in stations():
+        for anomaly in anomalies(station["station_id"])["anomalies"]:
+            out.append({**anomaly, "station_id": station["station_id"],
+                        "station_name": station["station_name"]})
+    out.sort(key=lambda a: a["date"], reverse=True)
+    return {"anomalies": out[:limit]}
+
+
+def chat_with_history(question, station_id=None, token=None):
+    """Public chat; if logged in, the Q&A is saved to chat history."""
+    result = chat(question, station_id)
+    if token:
+        user = accounts.authenticate(token)
+        accounts.save_chat(user["id"], question, result.get("answer", ""),
+                           station_id)
+    return result

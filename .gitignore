@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 .expo/
 dist/
+
+# local user database (contains password hashes - never commit)
+data/app.db
