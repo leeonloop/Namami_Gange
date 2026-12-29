@@ -4,391 +4,1218 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Namami Gange — Ganga Water Quality Forecasting</title>
+<meta name="description" content="National Ganga water quality monitoring, ML forecasting, citizen alerts and a grounded AI assistant."/>
 <style>
   :root{
-    --teal:#0e5a52; --teal-dark:#0b3d3a; --teal-soft:#e7f0ed;
-    --saffron:#c96a1b; --bg:#f4f6f5; --card:#fff; --ink:#17211f;
-    --muted:#64716c; --border:#dce3e0;
-    --good:#2e7d4f; --good-bg:#e6f2ea;
-    --watch:#a86a12; --watch-bg:#faf0dd;
-    --poor:#b03a2e; --poor-bg:#f9e8e6;
+    --deep:#032e3d; --deep2:#064e63; --teal:#0a7a7c; --aqua:#12b5a5; --blue:#0284c7;
+    --ink:#0b2e3a; --muted:#4d6b74; --line:rgba(6,78,99,.16);
+    --glass:rgba(255,255,255,.80); --glass-soft:rgba(255,255,255,.58);
+    --glass-border:rgba(255,255,255,.65); --shadow:0 18px 45px rgba(2,44,61,.28);
+    --good:#177245; --good-bg:rgba(23,114,69,.13);
+    --watch:#9a6206; --watch-bg:rgba(217,154,32,.16);
+    --poor:#b42318; --poor-bg:rgba(180,35,24,.11);
+    --radius:20px;
   }
   *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
-  header{background:var(--teal-dark);color:#fff;border-top:4px solid var(--saffron)}
-  .header-inner{max-width:1080px;margin:0 auto;padding:22px 20px 20px}
-  header h1{margin:0;font-size:26px;letter-spacing:.2px}
-  header p{margin:4px 0 0;color:#cfe3de;font-size:14px}
-  header .meta{margin-top:8px;color:#8fb5ad;font-size:12px}
-  main{max-width:1080px;margin:0 auto;padding:18px 16px 44px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 14px}
-  h2{font-size:16px;margin:0 0 4px}
-  .sub{color:var(--muted);font-size:12px;margin:0 0 14px}
-  .label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    margin:0;color:var(--ink);min-height:100vh;line-height:1.5;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(45,212,191,.55), transparent 62%),
+      radial-gradient(820px 520px at 92% 4%, rgba(56,189,248,.50), transparent 60%),
+      radial-gradient(700px 600px at 55% 110%, rgba(20,184,166,.45), transparent 62%),
+      linear-gradient(160deg,#032e3d 0%,#065a6e 38%,#0a7a7c 68%,#0e7490 100%);
+    background-attachment:fixed;
+  }
+  .waves{position:fixed;inset:auto 0 0 0;height:220px;pointer-events:none;opacity:.55;z-index:0}
+  .waves svg{width:100%;height:100%;display:block}
+  a{color:var(--deep2)}
+  /* ---------- Header / nav ---------- */
+  header{position:sticky;top:0;z-index:50;
+    background:rgba(3,46,61,.55);backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    border-bottom:1px solid rgba(255,255,255,.22)}
+  .header-inner{max-width:1180px;margin:0 auto;padding:12px 18px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff;min-width:0}
+  .logo{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));
+    border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .brand h1{margin:0;font-size:20px;letter-spacing:.2px;line-height:1.15}
+  .brand p{margin:1px 0 0;color:#bfe9e4;font-size:12px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .tab{background:transparent;color:#d9f3ef;border:1px solid transparent;border-radius:999px;
+    padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.18s}
+  .tab:hover{background:rgba(255,255,255,.14);color:#fff}
+  .tab.active{background:rgba(255,255,255,.92);color:var(--deep);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .tab[hidden]{display:none}
+  .user-chip{display:flex;align-items:center;gap:9px;color:#eafaf7;font-size:13px;font-weight:600}
+  .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:linear-gradient(145deg,var(--aqua),var(--blue));color:#fff;font-weight:800;font-size:13px;
+    border:1.5px solid rgba(255,255,255,.7)}
+  .health{display:flex;align-items:center;gap:6px;color:#bfe9e4;font-size:11.5px}
+  .health .hdot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+  .health.ok .hdot{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.25)}
+  .health.down .hdot{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.25)}
+  /* ---------- Layout / glass ---------- */
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16px 54px}
+  .hero{color:#fff;padding:14px 6px 22px}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:#8fe3d8}
+  .hero h2{margin:6px 0 8px;font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.4px;max-width:760px}
+  .hero p{margin:0;color:#d7f0ec;font-size:15.5px;max-width:720px}
+  .hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .hchip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#eafaf7;
+    border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);
+    padding:20px;margin:0 0 16px;box-shadow:var(--shadow);
+    backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+  .card h3{font-size:17px;margin:0 0 3px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .label{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.9px}
+  .view{display:none;animation:fade .28s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}}
+  /* ---------- Controls / forms ---------- */
   .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
-  .controls .field{display:flex;flex-direction:column;gap:6px}
-  select,input{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff;color:var(--ink)}
-  select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px}
-  button{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
-  button:disabled{opacity:.45;cursor:default}
+  .field{display:flex;flex-direction:column;gap:6px;flex:1 1 220px}
+  .field.narrow{flex:0 1 180px}
+  select,input,textarea{padding:11px 13px;border:1px solid var(--line);border-radius:12px;
+    font-size:14px;background:rgba(255,255,255,.92);color:var(--ink);font-family:inherit;width:100%}
+  textarea{resize:vertical;min-height:84px}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--aqua);outline-offset:1px;border-color:transparent}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(145deg,var(--teal),var(--deep2));color:#fff;border:none;border-radius:12px;
+    padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(6,78,99,.35);
+    transition:.18s;white-space:nowrap}
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 24px rgba(6,78,99,.4)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:rgba(255,255,255,.75);color:var(--deep2);border:1px solid var(--line);box-shadow:none}
+  .btn.danger{background:linear-gradient(145deg,#c0392b,#922b21);box-shadow:0 8px 20px rgba(146,43,33,.3)}
+  .btn.small{padding:7px 14px;font-size:13px;border-radius:10px}
+  .form{display:grid;gap:13px}
+  .form .field{flex:none}
+  .form-error{display:none;background:var(--poor-bg);color:var(--poor);border:1px solid rgba(180,35,24,.3);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600}
+  .form-ok{display:none;background:var(--good-bg);color:var(--good);border:1px solid rgba(23,114,69,.3);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600}
+  .seg{display:flex;background:rgba(6,78,99,.10);border-radius:999px;padding:4px;gap:4px;margin-bottom:18px}
+  .seg button{flex:1;border:none;background:transparent;padding:9px;border-radius:999px;
+    font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg button.active{background:#fff;color:var(--deep);box-shadow:0 4px 12px rgba(6,78,99,.18)}
+  .demo{background:rgba(2,132,199,.09);border:1px dashed rgba(2,132,199,.45);border-radius:14px;
+    padding:14px 16px;font-size:13px;margin-top:16px}
+  .demo b{color:var(--deep2)}
+  .demo .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .demo code{background:rgba(255,255,255,.85);padding:2px 8px;border-radius:7px;font-size:12.5px}
+  /* ---------- Dashboard ---------- */
   .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .hero-station{font-size:19px;font-weight:700}
-  .hero-date{color:var(--muted);font-size:12px;margin-top:2px}
-  .pill{color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
-  .hero-main{display:flex;align-items:center;gap:16px;margin-top:14px}
-  .wqi{font-size:56px;font-weight:800;line-height:1}
-  .scale{position:relative;display:flex;height:8px;border-radius:4px;margin-top:16px}
-  .scale div{height:8px}
-  .scale .marker{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:2px}
-  .scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:6px}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .badge{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;text-transform:capitalize}
+  .hero-station{font-size:21px;font-weight:800;letter-spacing:-.3px}
+  .hero-date{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .pill{color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 15px;
+    box-shadow:0 6px 16px rgba(2,44,61,.3)}
+  .hero-main{display:flex;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap}
+  .wqi{font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px}
+  .scale{position:relative;display:flex;height:10px;border-radius:6px;margin-top:18px;overflow:visible;
+    background:linear-gradient(90deg,#b42318 0 40%,#d97c1e 40% 60%,#d9a420 60% 80%,#177245 80% 100%)}
+  .scale .marker{position:absolute;top:-4px;width:4px;height:18px;background:var(--deep);
+    border:2px solid #fff;border-radius:3px;transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;
+    font-weight:700;margin-top:7px;text-transform:uppercase;letter-spacing:.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .badge{border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;text-transform:capitalize}
   .badge.yes{background:var(--good-bg);color:var(--good)}
   .badge.no{background:var(--poor-bg);color:var(--poor)}
-  .alert{border-left:3px solid var(--watch);background:var(--watch-bg);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:13px}
-  .alert.critical{border-left-color:var(--poor);background:var(--poor-bg)}
-  .alert .level{display:block;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted);margin-bottom:2px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .metric{border:1px solid var(--border);border-radius:10px;padding:12px}
-  .metric .top{display:flex;justify-content:space-between;align-items:center}
-  .metric .name{color:var(--muted);font-size:12px;font-weight:600}
-  .dot{width:8px;height:8px;border-radius:50%}
-  .metric .value{font-size:21px;font-weight:700;margin-top:6px}
-  .metric .unit{font-size:12px;font-weight:500;color:var(--muted)}
-  .metric .status{font-size:12px;font-weight:600;margin-top:4px}
-  canvas{width:100%;height:260px;display:block}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
-  .legend .swatch{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:8px;border-bottom:1px solid var(--border)}
-  td{padding:8px;border-bottom:1px solid var(--border)}
+  .alert{border-left:4px solid #d9a420;background:var(--watch-bg);border-radius:10px;
+    padding:11px 14px;margin-top:9px;font-size:13.5px}
+  .alert.critical,.alert.high{border-left-color:var(--poor);background:var(--poor-bg)}
+  .alert .level{display:block;font-size:10.5px;font-weight:800;letter-spacing:.8px;color:var(--muted);margin-bottom:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px}
+  .metric{background:var(--glass-soft);border:1px solid rgba(255,255,255,.7);border-radius:15px;padding:14px;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .metric .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .metric .name{color:var(--muted);font-size:12px;font-weight:700}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .metric .value{font-size:23px;font-weight:800;margin-top:7px;letter-spacing:-.4px}
+  .metric .unit{font-size:12px;font-weight:600;color:var(--muted)}
+  .metric .status{font-size:12px;font-weight:700;margin-top:3px}
+  .chart-wrap{width:100%}
+  .chart-wrap svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:8px;font-weight:600}
+  .legend .swatch{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+  .table-wrap{overflow-x:auto;border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;
+    padding:9px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  tbody tr:nth-child(even){background:var(--bg)}
-  .anomaly{border-top:1px solid var(--border);padding:9px 0;font-size:13px}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.45)}
+  .anomaly{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px}
   .anomaly:first-of-type{border-top:none}
-  .anomaly .date{font-weight:700;color:var(--watch);font-size:12px;display:block;margin-bottom:2px}
-  .empty{color:var(--muted);font-size:13px}
-  .error{background:var(--poor-bg);border-radius:12px;padding:14px;margin-bottom:14px;display:none}
-  .error b{color:var(--poor)}
-  #chatlog{max-height:360px;overflow:auto;margin-bottom:12px}
-  .msg{max-width:88%;padding:11px 13px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.5;white-space:pre-wrap}
-  .msg.ai{background:#fff;border:1px solid var(--border)}
-  .msg.user{background:var(--teal);color:#fff;margin-left:auto}
-  .msg.err{background:var(--poor-bg)}
+  .anomaly .date{font-weight:800;color:var(--watch);font-size:12px;display:block;margin-bottom:2px}
+  .empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+  .banner{display:none;border-radius:16px;padding:15px 18px;margin-bottom:16px;font-size:14px;
+    background:rgba(254,226,226,.92);border:1px solid rgba(180,35,24,.35);color:#7a1a12;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .banner b{color:var(--poor)}
+  /* ---------- Chat ---------- */
+  .chatlog{max-height:380px;overflow:auto;margin-bottom:12px;padding-right:4px}
+  .msg{max-width:88%;padding:12px 15px;border-radius:16px;margin:10px 0;font-size:14px;
+    line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+  .msg.ai{background:rgba(255,255,255,.92);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.user{background:linear-gradient(145deg,var(--teal),var(--deep2));color:#fff;
+    margin-left:auto;border-bottom-right-radius:5px}
+  .msg.err{background:var(--poor-bg);color:var(--poor)}
   .sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .src-chip{background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:3px 9px;font-size:11px}
-  .mode{color:var(--muted);font-size:11px;margin-top:8px}
-  .suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-  .suggestion{background:#fff;color:var(--teal);border:1px solid var(--border);font-weight:500;font-size:13px;padding:8px 12px}
-  .chat-row{display:flex;gap:8px}
+  .src-chip{background:rgba(10,122,124,.12);color:var(--deep2);border-radius:999px;
+    padding:3px 10px;font-size:11.5px;font-weight:600}
+  .mode{color:var(--muted);font-size:11.5px;margin-top:8px}
+  .suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .suggestion{background:rgba(255,255,255,.8);color:var(--deep2);border:1px solid var(--line);
+    font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .suggestion:hover{background:#fff}
+  .chat-row{display:flex;gap:9px}
   .chat-row input{flex:1}
-  footer{color:var(--muted);font-size:12px;line-height:1.6;text-align:center;padding:6px 12px}
-  @media (max-width:640px){ .wqi{font-size:44px} .msg{max-width:96%} }
+  .history-item{background:var(--glass-soft);border:1px solid rgba(255,255,255,.7);
+    border-radius:15px;padding:15px 17px;margin-bottom:11px}
+  .history-item .q{font-weight:800;font-size:14.5px}
+  .history-item .a{font-size:13.5px;color:#24454f;margin-top:6px;white-space:pre-wrap}
+  .meta-line{color:var(--muted);font-size:11.5px;margin-top:8px;font-weight:600}
+  /* ---------- Alerts / subscriptions ---------- */
+  .sub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:13px 2px;border-top:1px solid var(--line)}
+  .sub-row:first-of-type{border-top:none}
+  .sub-row .nm{font-weight:700;font-size:14.5px}
+  .sub-row .st{color:var(--muted);font-size:12.5px}
+  .toggle{position:relative;width:52px;height:29px;flex:none;border:none;border-radius:999px;
+    background:rgba(6,78,99,.25);cursor:pointer;transition:.2s;padding:0}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.3);transition:.2s}
+  .toggle.on{background:linear-gradient(145deg,var(--aqua),var(--teal))}
+  .toggle.on::after{left:26px}
+  .toggle:disabled{opacity:.5;cursor:default}
+  .alert-item{background:var(--glass-soft);border:1px solid rgba(255,255,255,.7);border-left:4px solid #d9a420;
+    border-radius:14px;padding:14px 16px;margin-bottom:11px}
+  .alert-item.critical,.alert-item.high{border-left-color:var(--poor)}
+  .alert-item.low,.alert-item.info{border-left-color:var(--blue)}
+  .alert-item.unread{background:rgba(255,255,255,.94)}
+  .alert-item .t{font-weight:800;font-size:14.5px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .lvl{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:999px;
+    padding:3px 9px;background:var(--watch-bg);color:var(--watch)}
+  .lvl.critical,.lvl.high{background:var(--poor-bg);color:var(--poor)}
+  .lvl.low,.lvl.info{background:rgba(2,132,199,.13);color:var(--blue)}
+  .alert-item .m{font-size:13.5px;color:#24454f;margin-top:5px}
+  .unread-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}
+  /* ---------- Account / admin ---------- */
+  .profile{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .profile .avatar{width:58px;height:58px;font-size:22px}
+  .profile .nm{font-size:20px;font-weight:800}
+  .role-badge{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+    border-radius:999px;padding:4px 11px;background:rgba(10,122,124,.14);color:var(--deep2)}
+  .role-badge.admin{background:linear-gradient(145deg,var(--aqua),var(--blue));color:#fff}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;margin-top:16px}
+  .kv .box{background:var(--glass-soft);border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:13px 15px}
+  .kv .k{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+  .kv .v{font-weight:700;font-size:14.5px;margin-top:3px;word-break:break-word}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .stat{background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(204,251,241,.65));
+    border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:16px}
+  .stat .n{font-size:29px;font-weight:800;letter-spacing:-.6px;color:var(--deep2)}
+  .stat .l{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .status-on{color:var(--good);font-weight:800;font-size:12.5px}
+  .status-off{color:var(--poor);font-weight:800;font-size:12.5px}
+  .gate{text-align:center;padding:34px 20px}
+  .gate h3{font-size:20px}
+  .gate p{color:var(--muted);max-width:460px;margin:8px auto 18px;font-size:14.5px}
+  .spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(10,122,124,.25);
+    border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:100;
+    background:rgba(3,46,61,.92);color:#eafaf7;border:1px solid rgba(255,255,255,.35);
+    padding:13px 22px;border-radius:999px;font-size:14px;font-weight:600;max-width:92vw;text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.4);transition:.3s;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #toast.show{transform:translate(-50%,0)}
+  footer{position:relative;z-index:1;color:#c9ece7;font-size:12.5px;line-height:1.65;
+    text-align:center;padding:4px 18px 34px;max-width:900px;margin:0 auto}
+  @media(max-width:640px){
+    .wqi{font-size:48px}.msg{max-width:96%}
+    nav{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+    .tab{white-space:nowrap}.card{padding:16px}
+    .chat-row{flex-direction:column}.chat-row .btn{width:100%}
+  }
 </style>
 </head>
 <body>
+<div class="waves" aria-hidden="true">
+  <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path d="M0,90 C240,150 480,30 720,90 C960,150 1200,40 1440,100 L1440,220 L0,220 Z" fill="rgba(255,255,255,.10)"/>
+    <path d="M0,130 C260,190 520,80 780,135 C1040,190 1240,95 1440,145 L1440,220 L0,220 Z" fill="rgba(45,212,191,.16)"/>
+    <path d="M0,170 C300,215 600,130 900,175 C1150,210 1300,155 1440,185 L1440,220 L0,220 Z" fill="rgba(255,255,255,.12)"/>
+  </svg>
+</div>
+
 <header>
   <div class="header-inner">
-    <h1>Namami Gange</h1>
-    <p>Ganga Water Quality Forecasting System</p>
-    <p class="meta">SIH-1694 · Monitoring dashboard · ML forecast + RAG assistant</p>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.7c3.2 4.1 6.3 8 6.3 11.4a6.3 6.3 0 1 1-12.6 0C5.7 10.7 8.8 6.8 12 2.7Z" fill="rgba(255,255,255,.92)"/>
+          <path d="M8.2 14.6c1.2-1 2.4-1 3.8 0s2.6 1 3.8 0" stroke="#0a7a7c" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Namami Gange</h1>
+        <p>Ganga Water Quality Forecasting System</p>
+      </div>
+    </div>
+    <nav id="mainNav" aria-label="Main">
+      <button class="tab active" data-view="dashboard">Dashboard</button>
+      <button class="tab" data-view="alerts">My Alerts</button>
+      <button class="tab" data-view="assistant">Assistant</button>
+      <button class="tab" data-view="account">Account</button>
+      <button class="tab" data-view="admin" id="adminTab" hidden>Admin</button>
+    </nav>
+    <div class="health" id="health"><span class="hdot"></span><span id="healthText">Checking…</span></div>
+    <div class="user-chip" id="userChip"></div>
   </div>
 </header>
+
 <main>
-  <div class="error" id="error"><b>Backend not reachable.</b> <span id="errorText"></span></div>
-
-  <div class="card controls">
-    <div class="field">
-      <label class="label" for="station">Monitoring station</label>
-      <select id="station"></select>
+  <section class="hero">
+    <div class="eyebrow">SIH-1694 · National River Monitoring</div>
+    <h2>Cleaner Ganga, measured every day.</h2>
+    <p>Live water-quality index, machine-learning forecasts and anomaly detection across
+       monitoring stations — with citizen alerts and an assistant grounded in station data.</p>
+    <div class="hero-chips">
+      <span class="hchip" id="chipStations">Monitoring stations</span>
+      <span class="hchip">ML forecast up to 30 days</span>
+      <span class="hchip">CPCB-style WQI</span>
+      <span class="hchip">Citizen alert subscriptions</span>
     </div>
-    <div class="field">
-      <label class="label" for="days">Forecast period</label>
-      <select id="days"><option>7</option><option>14</option><option>30</option></select>
-    </div>
-  </div>
+  </section>
 
-  <div class="card" id="heroCard">
-    <div class="hero-top">
-      <div>
-        <div class="hero-station" id="heroStation">Loading…</div>
-        <div class="hero-date" id="heroDate"></div>
+  <div class="banner" id="error"><b>Backend not reachable.</b> <span id="errorText"></span></div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="view active" id="view-dashboard">
+    <div class="card controls">
+      <div class="field">
+        <label class="label" for="station">Monitoring station</label>
+        <select id="station"><option>Loading stations…</option></select>
       </div>
-      <span class="pill" id="categoryPill"></span>
+      <div class="field narrow">
+        <label class="label" for="days">Forecast period</label>
+        <select id="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
+      </div>
+      <button class="btn ghost" id="dashSubscribeBtn" hidden>Subscribe to alerts</button>
     </div>
-    <div class="hero-main">
-      <div class="wqi" id="wqiValue">—</div>
-      <div>
-        <div style="font-weight:600;font-size:14px">Water Quality Index</div>
-        <div class="sub" style="margin:2px 0 0">Scale 0–100 · higher is cleaner</div>
+
+    <div class="card" id="heroCard">
+      <div class="hero-top">
+        <div>
+          <div class="hero-station" id="heroStation">Loading…</div>
+          <div class="hero-date" id="heroDate"></div>
+        </div>
+        <span class="pill" id="categoryPill"></span>
+      </div>
+      <div class="hero-main">
+        <div class="wqi" id="wqiValue">—</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">Water Quality Index</div>
+          <div class="sub" style="margin:2px 0 0">Scale 0–100 · higher is cleaner</div>
+        </div>
+      </div>
+      <div class="scale" aria-hidden="true"><div class="marker" id="scaleMarker" style="left:50%"></div></div>
+      <div class="scale-labels"><span>Very Poor</span><span>Poor</span><span>Moderate</span><span>Good</span></div>
+      <p class="label" style="margin:18px 0 0">Suitable for</p>
+      <div class="badges" id="suit"></div>
+      <div id="alerts"></div>
+    </div>
+
+    <div class="card">
+      <h3>Water parameters</h3>
+      <p class="sub">Status from CPCB-style sub-scores computed by the backend</p>
+      <div class="grid" id="cards"><p class="empty"><span class="spinner"></span>Loading parameters…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Water Quality Index trend</h3>
+      <p class="sub" id="chartSub">Observed last 30 days and forecast</p>
+      <div class="chart-wrap" id="chartWrap"><p class="empty"><span class="spinner"></span>Loading chart…</p></div>
+      <div class="legend">
+        <span><span class="swatch" style="background:#0a7a7c"></span>Observed</span>
+        <span><span class="swatch" style="background:#0284c7"></span>Forecast</span>
+        <span><span class="swatch" style="background:rgba(2,132,199,.28)"></span>Confidence range</span>
       </div>
     </div>
-    <div class="scale" aria-hidden="true">
-      <div style="flex:40;background:var(--poor-bg)"></div>
-      <div style="flex:20;background:var(--watch-bg)"></div>
-      <div style="flex:20;background:#f3e2c7"></div>
-      <div style="flex:20;background:var(--good-bg)"></div>
-      <div class="marker" id="scaleMarker" style="left:50%"></div>
+
+    <div class="card">
+      <h3>Forecast detail</h3>
+      <p class="sub" id="modelLine"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>WQI</th><th>Category</th><th>Confidence range</th><th>DO (mg/L)</th><th>BOD (mg/L)</th><th>pH</th><th>Turbidity (NTU)</th></tr></thead>
+          <tbody id="forecastBody"><tr><td colspan="8" class="empty">Loading forecast…</td></tr></tbody>
+        </table>
+      </div>
     </div>
-    <div class="scale-labels"><span>Very Poor</span><span>Poor</span><span>Moderate</span><span>Good</span></div>
-    <p class="label" style="margin:16px 0 0">Suitable for</p>
-    <div class="badges" id="suit"></div>
-    <div id="alerts"></div>
-  </div>
 
-  <div class="card">
-    <h2>Parameters</h2>
-    <p class="sub">Status from CPCB-style sub-scores computed by the backend</p>
-    <div class="grid" id="cards"></div>
-  </div>
-
-  <div class="card">
-    <h2>Water Quality Index trend</h2>
-    <p class="sub" id="chartSub">Observed last 30 days and forecast</p>
-    <canvas id="chart" width="1000" height="260"></canvas>
-    <div class="legend">
-      <span><span class="swatch" style="background:var(--teal)"></span>Observed</span>
-      <span><span class="swatch" style="background:var(--saffron)"></span>Forecast</span>
-      <span><span class="swatch" style="background:var(--saffron);opacity:.25"></span>Confidence range</span>
+    <div class="card">
+      <h3>Anomaly alerts</h3>
+      <p class="sub">Unusual readings detected in the last year (rolling z-score)</p>
+      <div id="anomalies" class="empty">Loading…</div>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>Forecast detail</h2>
-    <p class="sub" id="modelLine"></p>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Date</th><th>WQI</th><th>Category</th><th>DO (mg/L)</th><th>BOD (mg/L)</th><th>pH</th><th>Turbidity (NTU)</th></tr></thead>
-        <tbody id="forecastBody"></tbody>
-      </table>
+    <div class="card">
+      <h3>Water quality assistant</h3>
+      <p class="sub">Answers are grounded in the station data and reference documents, with sources cited.
+        <span id="dashChatHint"></span></p>
+      <div class="suggestions" id="suggestions"></div>
+      <div class="chatlog" id="dashChatlog"></div>
+      <div class="chat-row">
+        <input id="dashQ" placeholder="Ask about this station" aria-label="Ask about this station"/>
+        <button class="btn" id="dashAskBtn">Ask</button>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>Anomaly alerts</h2>
-    <p class="sub">Unusual readings detected in the last year (rolling z-score)</p>
-    <div id="anomalies" class="empty">Loading…</div>
-  </div>
-
-  <div class="card">
-    <h2>Water quality assistant</h2>
-    <p class="sub">Answers are grounded in the station data and reference documents, with sources cited.</p>
-    <div class="suggestions" id="suggestions"></div>
-    <div id="chatlog"></div>
-    <div class="chat-row">
-      <input id="q" placeholder="Ask about this station"/>
-      <button id="askBtn" onclick="ask()">Ask</button>
+  <!-- ================= MY ALERTS ================= -->
+  <section class="view" id="view-alerts">
+    <div class="card gate" id="alertsGate" hidden>
+      <h3>Sign in to manage your alerts</h3>
+      <p>Subscribe to monitoring stations and receive water-quality alerts and official
+         broadcasts for the stretches of the Ganga you care about.</p>
+      <button class="btn" data-goto="account">Sign in or create account</button>
     </div>
-  </div>
+    <div id="alertsContent" hidden>
+      <div class="cols">
+        <div class="card">
+          <h3>Station subscriptions</h3>
+          <p class="sub">Turn on alerts for the stations you want to follow.</p>
+          <div id="subList"><p class="empty"><span class="spinner"></span>Loading stations…</p></div>
+        </div>
+        <div class="card">
+          <h3>Your alerts</h3>
+          <p class="sub">Latest alerts and broadcasts for your subscribed stations.</p>
+          <div id="myAlerts"><p class="empty"><span class="spinner"></span>Loading alerts…</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ASSISTANT ================= -->
+  <section class="view" id="view-assistant">
+    <div class="card">
+      <h3>Ask the assistant</h3>
+      <p class="sub">Grounded answers about the selected station, with sources.
+        <span id="asstChatHint"></span></p>
+      <div class="controls" style="margin-bottom:14px">
+        <div class="field">
+          <label class="label" for="asstStation">Station context</label>
+          <select id="asstStation"><option>Loading stations…</option></select>
+        </div>
+      </div>
+      <div class="suggestions" id="asstSuggestions"></div>
+      <div class="chatlog" id="asstChatlog"></div>
+      <div class="chat-row">
+        <input id="asstQ" placeholder="Ask about water quality, safety, forecasts…" aria-label="Ask the assistant"/>
+        <button class="btn" id="asstAskBtn">Ask</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Your chat history</h3>
+      <p class="sub" id="historySub">Sign in to save and revisit your conversations.</p>
+      <div id="chatHistory"></div>
+    </div>
+  </section>
+
+  <!-- ================= ACCOUNT ================= -->
+  <section class="view" id="view-account">
+    <div class="card" id="authCard" style="max-width:560px;margin-left:auto;margin-right:auto">
+      <div class="seg" role="tablist">
+        <button id="segLogin" class="active" type="button">Sign in</button>
+        <button id="segRegister" type="button">Create account</button>
+      </div>
+
+      <form class="form" id="loginForm">
+        <div class="field">
+          <label class="label" for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.in"/>
+        </div>
+        <div class="field">
+          <label class="label" for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"/>
+        </div>
+        <div class="form-error" id="loginError"></div>
+        <button class="btn" type="submit" id="loginBtn">Sign in</button>
+      </form>
+
+      <form class="form" id="registerForm" hidden>
+        <div class="field">
+          <label class="label" for="regName">Full name</label>
+          <input id="regName" type="text" autocomplete="name" required placeholder="Your name"/>
+        </div>
+        <div class="field">
+          <label class="label" for="regEmail">Email</label>
+          <input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.in"/>
+        </div>
+        <div class="field">
+          <label class="label" for="regPassword">Password</label>
+          <input id="regPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters"/>
+        </div>
+        <div class="field">
+          <label class="label" for="regConfirm">Confirm password</label>
+          <input id="regConfirm" type="password" autocomplete="new-password" required placeholder="Repeat your password"/>
+        </div>
+        <div class="form-error" id="registerError"></div>
+        <button class="btn" type="submit" id="registerBtn">Create account</button>
+      </form>
+
+      <div class="demo">
+        <b>Demo accounts</b> — one click fills the sign-in form:
+        <div class="row">
+          <span>Citizen&nbsp; <code>citizen@namamigange.in</code> / <code>Citizen@123</code></span>
+          <button class="btn ghost small" type="button" data-demo="citizen">Use citizen demo</button>
+        </div>
+        <div class="row">
+          <span>Admin&nbsp; <code>admin@namamigange.in</code> / <code>Admin@123</code></span>
+          <button class="btn ghost small" type="button" data-demo="admin">Use admin demo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="profileCard" hidden style="max-width:760px;margin-left:auto;margin-right:auto">
+      <div class="profile">
+        <div class="avatar" id="profileAvatar">?</div>
+        <div style="flex:1;min-width:200px">
+          <div class="nm" id="profileName"></div>
+          <div class="sub" style="margin:2px 0 6px" id="profileEmail"></div>
+          <span class="role-badge" id="profileRole"></span>
+        </div>
+        <button class="btn danger" id="logoutBtn">Sign out</button>
+      </div>
+      <div class="kv" id="profileKv"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button class="btn ghost" data-goto="alerts">My alerts &amp; subscriptions</button>
+        <button class="btn ghost" data-goto="assistant">Assistant &amp; chat history</button>
+        <button class="btn ghost" id="profileAdminBtn" data-goto="admin" hidden>Open admin console</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section class="view" id="view-admin">
+    <div class="card gate" id="adminGate" hidden>
+      <h3>Admin access required</h3>
+      <p>The admin console is available only to accounts with the admin role.
+         Sign in with the admin demo account to explore it.</p>
+      <button class="btn" data-goto="account">Go to sign in</button>
+    </div>
+    <div id="adminContent" hidden>
+      <div class="card">
+        <h3>Platform overview</h3>
+        <p class="sub" id="adminStatsSub">Live counts from the backend.</p>
+        <div class="stat-grid" id="adminStats"><p class="empty"><span class="spinner"></span>Loading statistics…</p></div>
+      </div>
+
+      <div class="card">
+        <h3>Model performance</h3>
+        <p class="sub">Best forecasting model per target, evaluated on held-out data.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Target</th><th>Best model</th><th>RMSE</th><th>R²</th></tr></thead>
+            <tbody id="metricsBody"><tr><td colspan="4" class="empty">Loading metrics…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h3>Broadcast an alert</h3>
+          <p class="sub">Sent to every citizen subscribed to the chosen station.</p>
+          <form class="form" id="broadcastForm">
+            <div class="field">
+              <label class="label" for="bcStation">Station</label>
+              <select id="bcStation"></select>
+            </div>
+            <div class="field">
+              <label class="label" for="bcLevel">Level</label>
+              <select id="bcLevel">
+                <option value="info">Info</option>
+                <option value="low">Low</option>
+                <option value="warning" selected>Warning</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="bcTitle">Title</label>
+              <input id="bcTitle" required maxlength="140" placeholder="e.g. Bathing advisory for Varanasi ghats"/>
+            </div>
+            <div class="field">
+              <label class="label" for="bcMessage">Message</label>
+              <textarea id="bcMessage" required maxlength="1000" placeholder="What should citizens know or do?"></textarea>
+            </div>
+            <div class="form-error" id="broadcastError"></div>
+            <div class="form-ok" id="broadcastOk"></div>
+            <button class="btn" type="submit" id="broadcastBtn">Send broadcast</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Recent anomalies</h3>
+          <p class="sub">Latest unusual readings across all stations.</p>
+          <div id="adminAnomalies"><p class="empty"><span class="spinner"></span>Loading anomalies…</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Registered users</h3>
+        <p class="sub">Activate or deactivate citizen and admin accounts.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Subscriptions</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="7" class="empty">Loading users…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer>
     Demo dataset is synthetic, modelled on CPCB Ganga monitoring patterns — not real CPCB data.
-    Suitability checks are simplified guidance only.
+    Suitability checks are simplified guidance only, not a substitute for official advisories.
   </footer>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 
-// WQI categories from the backend (app/wqi.py).
-function categoryColor(cat){
-  return {Good:'#2e7d4f', Moderate:'#a86a12', Poor:'#c65a1e'}[cat] || '#b03a2e';
-}
-// Parameter status from API sub-scores (0-100), same rule as the mobile app.
-function scoreStatus(score){
-  if (score == null) return {label:'No data', color:'#64716c'};
-  if (score >= 70) return {label:'Within range', color:'#2e7d4f'};
-  if (score >= 45) return {label:'Watch', color:'#a86a12'};
-  return {label:'Poor', color:'#b03a2e'};
-}
-const PARAMETERS = [
-  ['ph','pH',''], ['do_mg_l','Dissolved oxygen','mg/L'], ['bod_mg_l','BOD','mg/L'],
-  ['turbidity_ntu','Turbidity','NTU'], ['tds_mg_l','TDS','mg/L'],
-  ['ammonia_mg_l','Ammonia','mg/L'], ['total_coliform_mpn_100ml','Total coliform','MPN/100ml'],
-  ['temperature_c','Temperature','°C'],
-];
-function fmt(v){ return v == null ? '—' : (v >= 10000 ? Math.round(v).toLocaleString('en-IN') : v); }
-function prettyDate(iso){
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN',
-    {day:'numeric', month:'short', year:'numeric'});
+/* ---------------- State ---------------- */
+const TOKEN_KEY = "namami_gange_token";
+let token = null;
+try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { token = null; }
+let currentUser = null;
+let stations = [];
+let subscriptions = new Set();
+let currentView = "dashboard";
+
+function saveToken(t){
+  token = t;
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {}
 }
 
+/* ---------------- API ---------------- */
 async function api(path, opt){
-  const r = await fetch(path, opt);
-  if (!r.ok) throw new Error('API ' + r.status + ': ' + path);
-  return r.json();
+  opt = opt || {};
+  const headers = Object.assign({}, opt.headers || {});
+  if (opt.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = "Bearer " + token;
+  let r;
+  try { r = await fetch(path, Object.assign({}, opt, {headers})); }
+  catch (e) { const err = new Error("Network error — is the backend running?"); err.status = 0; throw err; }
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = null; }
+  if (!r.ok){
+    const msg = (data && (data.error || data.message)) || ("Request failed (" + r.status + ")");
+    const err = new Error(msg); err.status = r.status;
+    if (r.status === 401 && token && !path.startsWith("/api/auth/login") && !path.startsWith("/api/auth/register")){
+      // Session expired or invalid: drop it quietly and refresh auth UI.
+      saveToken(null); currentUser = null; subscriptions = new Set(); renderAuthUI();
+    }
+    throw err;
+  }
+  return data || {};
 }
 function showError(msg){
-  $('error').style.display = msg ? 'block' : 'none';
-  $('errorText').textContent = msg || '';
+  $("error").style.display = msg ? "block" : "none";
+  $("errorText").textContent = msg || "";
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
 }
 
-let stationState = '';
+/* ---------------- Formatting helpers ---------------- */
+function categoryColor(cat){
+  return {Good:"#177245", Moderate:"#9a6206", Poor:"#c65a1e"}[cat] || "#b42318";
+}
+function scoreStatus(score){
+  if (score == null) return {label:"No data", color:"#64716c"};
+  if (score >= 70) return {label:"Within range", color:"#177245"};
+  if (score >= 45) return {label:"Watch", color:"#9a6206"};
+  return {label:"Poor", color:"#b42318"};
+}
+const PARAMETERS = [
+  ["ph","pH",""], ["do_mg_l","Dissolved oxygen","mg/L"], ["bod_mg_l","BOD","mg/L"],
+  ["turbidity_ntu","Turbidity","NTU"], ["tds_mg_l","TDS","mg/L"],
+  ["ammonia_mg_l","Ammonia","mg/L"], ["total_coliform_mpn_100ml","Total coliform","MPN/100ml"],
+  ["temperature_c","Temperature","°C"],
+];
+function fmt(v){ return v == null ? "—" : (v >= 10000 ? Math.round(v).toLocaleString("en-IN") : v); }
+function prettyDate(iso){
+  if (!iso) return "";
+  const s = String(iso);
+  const d = new Date(s.length <= 10 ? s + "T00:00:00" : s);
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
+}
+function prettyDateTime(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric",
+    hour:"numeric", minute:"2-digit"});
+}
+function initials(name){
+  return String(name || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase() || "?";
+}
+function stationName(id){
+  const s = stations.find(x => String(x.station_id) === String(id));
+  return s ? s.station_name : (id || "");
+}
+
+/* ---------------- Navigation ---------------- */
+function showView(view){
+  currentView = view;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+  document.querySelectorAll("#mainNav .tab").forEach(t =>
+    t.classList.toggle("active", t.dataset.view === view));
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (view === "alerts") loadAlertsView();
+  if (view === "assistant") loadHistory();
+  if (view === "admin") loadAdmin();
+}
+document.querySelectorAll("#mainNav .tab").forEach(t =>
+  t.addEventListener("click", () => showView(t.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(b =>
+  b.addEventListener("click", () => showView(b.dataset.goto)));
+
+/* ---------------- Auth UI ---------------- */
+function renderAuthUI(){
+  const chip = $("userChip");
+  if (currentUser){
+    chip.innerHTML = `<span class="avatar">${esc(initials(currentUser.name))}</span>` +
+      `<span>${esc(currentUser.name)}</span>`;
+    $("authCard").hidden = true;
+    $("profileCard").hidden = false;
+    $("profileAvatar").textContent = initials(currentUser.name);
+    $("profileName").textContent = currentUser.name || "";
+    $("profileEmail").textContent = currentUser.email || "";
+    const role = $("profileRole");
+    role.textContent = currentUser.role || "user";
+    role.classList.toggle("admin", currentUser.role === "admin");
+    $("profileKv").innerHTML =
+      `<div class="box"><div class="k">Account status</div><div class="v">${currentUser.is_active === false ? "Deactivated" : "Active"}</div></div>` +
+      `<div class="box"><div class="k">Member since</div><div class="v">${esc(prettyDate(currentUser.created_at) || "—")}</div></div>` +
+      `<div class="box"><div class="k">Station subscriptions</div><div class="v">${subscriptions.size}</div></div>`;
+    $("profileAdminBtn").hidden = currentUser.role !== "admin";
+  } else {
+    chip.innerHTML = `<button class="btn small" id="chipSignIn">Sign in</button>`;
+    $("chipSignIn").addEventListener("click", () => showView("account"));
+    $("authCard").hidden = false;
+    $("profileCard").hidden = true;
+  }
+  $("adminTab").hidden = !(currentUser && currentUser.role === "admin");
+  const hint = currentUser
+    ? "Your questions are saved to your chat history."
+    : "Sign in to save your chat history.";
+  $("dashChatHint").textContent = hint;
+  $("asstChatHint").textContent = hint;
+  updateDashSubscribeBtn();
+  if (currentView === "alerts") loadAlertsView();
+  if (currentView === "admin") loadAdmin();
+}
+async function restoreSession(){
+  if (!token){ renderAuthUI(); return; }
+  try {
+    const d = await api("/api/auth/me");
+    currentUser = d.user || null;
+    subscriptions = new Set((d.subscriptions || []).map(String));
+  } catch (e) {
+    if (e.status !== 401){ /* keep token; backend may be briefly down */ }
+    currentUser = null;
+  }
+  renderAuthUI();
+}
+function setAuthMode(mode){
+  const login = mode === "login";
+  $("segLogin").classList.toggle("active", login);
+  $("segRegister").classList.toggle("active", !login);
+  $("loginForm").hidden = !login;
+  $("registerForm").hidden = login;
+}
+$("segLogin").addEventListener("click", () => setAuthMode("login"));
+$("segRegister").addEventListener("click", () => setAuthMode("register"));
+document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", () => {
+  setAuthMode("login");
+  if (b.dataset.demo === "admin"){
+    $("loginEmail").value = "admin@namamigange.in"; $("loginPassword").value = "Admin@123";
+  } else {
+    $("loginEmail").value = "citizen@namamigange.in"; $("loginPassword").value = "Citizen@123";
+  }
+  $("loginError").style.display = "none";
+}));
+function formError(id, msg){
+  const el = $(id); el.textContent = msg || ""; el.style.display = msg ? "block" : "none";
+}
+async function afterAuth(d, welcome){
+  saveToken(d.token);
+  currentUser = d.user || null;
+  try {
+    const me = await api("/api/auth/me");
+    currentUser = me.user || currentUser;
+    subscriptions = new Set((me.subscriptions || []).map(String));
+  } catch (e) { /* profile from auth response is enough */ }
+  renderAuthUI();
+  toast(welcome);
+  showView(currentUser && currentUser.role === "admin" ? "admin" : "dashboard");
+}
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); formError("loginError", "");
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Signing in…";
+  try {
+    const d = await api("/api/auth/login", {method:"POST", body: JSON.stringify({
+      email: $("loginEmail").value.trim(), password: $("loginPassword").value})});
+    await afterAuth(d, "Welcome back, " + ((d.user && d.user.name) || "citizen") + ".");
+  } catch (err) { formError("loginError", err.message); }
+  finally { btn.disabled = false; btn.textContent = "Sign in"; }
+});
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault(); formError("registerError", "");
+  if ($("regPassword").value !== $("regConfirm").value){
+    formError("registerError", "Passwords do not match."); return;
+  }
+  const btn = $("registerBtn"); btn.disabled = true; btn.textContent = "Creating account…";
+  try {
+    const d = await api("/api/auth/register", {method:"POST", body: JSON.stringify({
+      name: $("regName").value.trim(), email: $("regEmail").value.trim(),
+      password: $("regPassword").value})});
+    await afterAuth(d, "Account created. Welcome to Namami Gange.");
+  } catch (err) { formError("registerError", err.message); }
+  finally { btn.disabled = false; btn.textContent = "Create account"; }
+});
+$("logoutBtn").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", {method:"POST"}); } catch (e) {}
+  saveToken(null); currentUser = null; subscriptions = new Set();
+  renderAuthUI(); toast("You have been signed out."); showView("dashboard");
+});
+
+/* ---------------- Health + stations ---------------- */
+async function loadHealth(){
+  try {
+    await api("/api/health");
+    $("health").className = "health ok"; $("healthText").textContent = "System online";
+  } catch (e) {
+    $("health").className = "health down"; $("healthText").textContent = "Backend offline";
+  }
+}
+function stationOptions(selected){
+  return stations.map(s =>
+    `<option value="${esc(s.station_id)}"${String(s.station_id) === String(selected) ? " selected" : ""}>` +
+    `${esc(s.station_name)}${s.state ? ", " + esc(s.state) : ""}` +
+    (s.latest_wqi != null ? ` — WQI ${esc(s.latest_wqi)} (${esc(s.latest_category || "")})` : "") +
+    `</option>`).join("");
+}
 async function loadStations(){
   try {
-    const d = await api('/api/stations');
-    $('station').innerHTML = d.stations.map(s =>
-      `<option value="${esc(s.station_id)}" data-state="${esc(s.state || '')}">` +
-      `${esc(s.station_name)}, ${esc(s.state || '')} — WQI ${s.latest_wqi} (${esc(s.latest_category)})</option>`
-    ).join('');
-    $('station').value = 'varanasi';
+    const d = await api("/api/stations");
+    stations = d.stations || [];
+    const preferred = stations.some(s => s.station_id === "varanasi")
+      ? "varanasi" : (stations[0] && stations[0].station_id);
+    $("station").innerHTML = stationOptions(preferred);
+    $("asstStation").innerHTML = stationOptions(preferred);
+    $("bcStation").innerHTML = stationOptions(preferred);
+    $("chipStations").textContent = stations.length + " monitoring stations";
+    updateDashSubscribeBtn();
     refresh();
   } catch (e) {
-    showError('Start the Python backend (python3 run.py) and reload this page.');
+    showError("Start the Python backend (python3 run.py) and reload this page.");
+    $("heroStation").textContent = "Stations unavailable";
   }
 }
+
+/* ---------------- Dashboard ---------------- */
+function updateDashSubscribeBtn(){
+  const btn = $("dashSubscribeBtn");
+  if (!currentUser || !$("station").value){ btn.hidden = true; return; }
+  btn.hidden = false;
+  const on = subscriptions.has(String($("station").value));
+  btn.textContent = on ? "Subscribed to alerts" : "Subscribe to alerts";
+  btn.classList.toggle("ghost", !on);
+}
+$("dashSubscribeBtn").addEventListener("click", async () => {
+  const sid = $("station").value;
+  await toggleSubscription(sid, !subscriptions.has(String(sid)));
+  updateDashSubscribeBtn();
+});
 
 async function refresh(){
-  const sid = $('station').value, days = $('days').value;
-  stationState = $('station').selectedOptions[0]?.dataset.state || '';
+  const sid = $("station").value, days = $("days").value;
+  if (!sid) return;
+  if ($("asstStation").value !== sid) $("asstStation").value = sid;
+  updateDashSubscribeBtn();
   try {
     const [cur, fc, an] = await Promise.all([
-      api(`/api/stations/${sid}/current`),
-      api(`/api/stations/${sid}/forecast?days=${days}`),
-      api(`/api/stations/${sid}/anomalies`),
+      api(`/api/stations/${encodeURIComponent(sid)}/current`),
+      api(`/api/stations/${encodeURIComponent(sid)}/forecast?days=${encodeURIComponent(days)}`),
+      api(`/api/stations/${encodeURIComponent(sid)}/anomalies`),
     ]);
-    showError('');
-    const s = cur.station, color = categoryColor(cur.category);
-    $('heroStation').textContent = s.station_name + (stationState ? ', ' + stationState : '');
-    $('heroDate').textContent = `${prettyDate(s.date)} · ${s.season} season`;
-    $('categoryPill').textContent = cur.category;
-    $('categoryPill').style.background = color;
-    $('wqiValue').textContent = cur.wqi;
-    $('wqiValue').style.color = color;
-    $('scaleMarker').style.left = Math.min(99, Math.max(0, cur.wqi)) + '%';
-    $('suit').innerHTML = Object.entries(cur.suitability).map(([k, v]) =>
-      `<span class="badge ${v ? 'yes' : 'no'}">${v ? 'Yes' : 'No'} · ${esc(k.replaceAll('_', ' '))}</span>`
-    ).join('');
-    $('alerts').innerHTML = cur.alerts.map(a =>
-      `<div class="alert ${esc(a.level)}"><span class="level">${esc(a.level.toUpperCase())}</span>${esc(a.message)}</div>`
-    ).join('');
-    $('cards').innerHTML = PARAMETERS.map(([key, label, unit]) => {
-      const st = (cur.sub_scores && key in cur.sub_scores)
+    showError("");
+    const s = cur.station || {}, color = categoryColor(cur.category);
+    const st = stations.find(x => String(x.station_id) === String(sid));
+    $("heroStation").textContent = (s.station_name || stationName(sid)) +
+      (st && st.state ? ", " + st.state : "");
+    $("heroDate").textContent = [prettyDate(s.date), s.season ? s.season + " season" : ""]
+      .filter(Boolean).join(" · ");
+    $("categoryPill").textContent = cur.category || "";
+    $("categoryPill").style.background = color;
+    $("wqiValue").textContent = cur.wqi == null ? "—" : cur.wqi;
+    $("wqiValue").style.color = color;
+    $("scaleMarker").style.left = Math.min(99, Math.max(1, num(cur.wqi) || 0)) + "%";
+    $("suit").innerHTML = Object.entries(cur.suitability || {}).map(([k, v]) =>
+      `<span class="badge ${v ? "yes" : "no"}">${v ? "Yes" : "No"} · ${esc(k.replaceAll("_", " "))}</span>`
+    ).join("") || '<span class="empty">Suitability data unavailable.</span>';
+    $("alerts").innerHTML = (cur.alerts || []).map(a =>
+      `<div class="alert ${esc(String(a.level || "").toLowerCase())}">` +
+      `<span class="level">${esc(String(a.level || "alert").toUpperCase())}</span>${esc(a.message || a.title || "")}</div>`
+    ).join("");
+    $("cards").innerHTML = PARAMETERS.map(([key, label, unit]) => {
+      const stt = (cur.sub_scores && key in cur.sub_scores)
         ? scoreStatus(cur.sub_scores[key])
-        : {label:'Recorded', color:'#64716c'}; // e.g. temperature: no sub-score
-      return `<div class="metric"><div class="top"><span class="name">${label}</span>` +
-        `<span class="dot" style="background:${st.color}"></span></div>` +
-        `<div class="value">${fmt(s[key])}${unit ? ` <span class="unit">${unit}</span>` : ''}</div>` +
-        `<div class="status" style="color:${st.color}">${st.label}</div></div>`;
-    }).join('');
-    $('chartSub').textContent = `Observed last 30 days and ${days}-day forecast`;
-    drawChart(cur.history_30d.map(h => h.wqi), fc.forecast, days);
-    $('modelLine').textContent = fc.forecast[0]?.model ? 'Model: ' + fc.forecast[0].model : '';
-    $('forecastBody').innerHTML = fc.forecast.map(f =>
-      `<tr><td>${prettyDate(f.date)}</td>` +
-      `<td style="font-weight:700;color:${categoryColor(f.category)}">${f.wqi}</td>` +
-      `<td>${esc(f.category)}</td><td>${f.do_mg_l}</td><td>${f.bod_mg_l}</td>` +
-      `<td>${f.ph}</td><td>${f.turbidity_ntu}</td></tr>`
-    ).join('') || '<tr><td colspan="7" class="empty">No forecast available.</td></tr>';
-    $('anomalies').className = an.anomalies.length ? '' : 'empty';
-    $('anomalies').innerHTML = an.anomalies.length
-      ? an.anomalies.slice(0, 8).map(a =>
-          `<div class="anomaly"><span class="date">${prettyDate(a.date)}</span>${esc(a.message)}</div>`).join('')
-      : 'No anomalies detected at this station.';
+        : {label:"Recorded", color:"#64716c"};
+      return `<div class="metric"><div class="top"><span class="name">${esc(label)}</span>` +
+        `<span class="dot" style="background:${stt.color}"></span></div>` +
+        `<div class="value">${esc(fmt(s[key]))}${unit ? ` <span class="unit">${esc(unit)}</span>` : ""}</div>` +
+        `<div class="status" style="color:${stt.color}">${esc(stt.label)}</div></div>`;
+    }).join("");
+    $("chartSub").textContent = `Observed last 30 days and ${days}-day forecast`;
+    drawChart((cur.history_30d || []).map(h => num(h.wqi)).filter(v => v != null),
+              fc.forecast || [], days);
+    $("modelLine").textContent = (fc.forecast && fc.forecast[0] && fc.forecast[0].model)
+      ? "Model: " + fc.forecast[0].model : "";
+    $("forecastBody").innerHTML = (fc.forecast || []).map(f =>
+      `<tr><td>${esc(prettyDate(f.date))}</td>` +
+      `<td style="font-weight:800;color:${categoryColor(f.category)}">${esc(f.wqi)}</td>` +
+      `<td>${esc(f.category)}</td>` +
+      `<td>${f.wqi_ci_low != null && f.wqi_ci_high != null ? esc(f.wqi_ci_low) + " – " + esc(f.wqi_ci_high) : "—"}</td>` +
+      `<td>${esc(f.do_mg_l)}</td><td>${esc(f.bod_mg_l)}</td>` +
+      `<td>${esc(f.ph)}</td><td>${esc(f.turbidity_ntu)}</td></tr>`
+    ).join("") || '<tr><td colspan="8" class="empty">No forecast available.</td></tr>';
+    renderAnomalies($("anomalies"), an.anomalies || [], 8,
+      "No anomalies detected at this station.");
   } catch (e) {
-    showError('Could not load station data. Is the Python backend running?');
+    showError("Could not load station data. Is the Python backend running?");
   }
 }
 
+/* Inline SVG chart: observed line, dashed forecast, confidence band. */
 function drawChart(hist, fc, days){
-  const c = $('chart'), x = c.getContext('2d');
-  const W = c.width, H = c.height, padL = 44, padR = 16, padT = 16, padB = 30;
-  x.clearRect(0, 0, W, H);
-  const band = fc.flatMap(f => [f.wqi_ci_low, f.wqi_ci_high]).filter(v => v != null);
-  const all = [...hist, ...fc.map(f => f.wqi), ...band];
-  if (all.length < 2) return;
+  const wrap = $("chartWrap");
+  const fcWqi = fc.map(f => num(f.wqi)).filter(v => v != null);
+  const band = fc.flatMap(f => [num(f.wqi_ci_low), num(f.wqi_ci_high)]).filter(v => v != null);
+  const all = [...hist, ...fcWqi, ...band];
+  if (all.length < 2){ wrap.innerHTML = '<p class="empty">Not enough data to draw the trend.</p>'; return; }
+  const W = 1000, H = 300, padL = 48, padR = 20, padT = 18, padB = 34;
   const min = Math.max(0, Math.floor((Math.min(...all) - 4) / 10) * 10);
   const max = Math.min(100, Math.ceil((Math.max(...all) + 4) / 10) * 10);
   const total = hist.length + fc.length;
-  const px = i => padL + i * (W - padL - padR) / (total - 1);
-  const py = v => padT + (max - v) * (H - padT - padB) / (max - min);
-  x.font = '11px system-ui';
+  const px = i => padL + i * (W - padL - padR) / Math.max(1, total - 1);
+  const py = v => padT + (max - v) * (H - padT - padB) / Math.max(1, max - min);
+  const pts = arr => arr.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="WQI trend chart">`;
   [min, Math.round((min + max) / 2), max].forEach(v => {
-    x.strokeStyle = '#dce3e0'; x.lineWidth = 1;
-    x.beginPath(); x.moveTo(padL, py(v)); x.lineTo(W - padR, py(v)); x.stroke();
-    x.fillStyle = '#64716c'; x.textAlign = 'right'; x.fillText(v, padL - 6, py(v) + 4);
+    svg += `<line x1="${padL}" y1="${py(v)}" x2="${W - padR}" y2="${py(v)}" stroke="rgba(6,78,99,.16)" stroke-width="1"/>` +
+      `<text x="${padL - 8}" y="${py(v) + 4}" text-anchor="end" font-size="12" fill="#4d6b74">${v}</text>`;
   });
-  if (min < 60 && max > 60) {
-    x.strokeStyle = '#64716c'; x.setLineDash([3, 4]);
-    x.beginPath(); x.moveTo(padL, py(60)); x.lineTo(W - padR, py(60)); x.stroke();
-    x.setLineDash([]);
-    x.fillStyle = '#64716c'; x.textAlign = 'right';
-    x.fillText('Moderate from 60', W - padR, py(60) - 5);
+  if (min < 60 && max > 60){
+    svg += `<line x1="${padL}" y1="${py(60)}" x2="${W - padR}" y2="${py(60)}" stroke="#4d6b74" stroke-width="1" stroke-dasharray="4 5"/>` +
+      `<text x="${W - padR}" y="${py(60) - 6}" text-anchor="end" font-size="12" fill="#4d6b74">Moderate from 60</text>`;
   }
-  // Confidence band
-  if (fc.length) {
-    x.fillStyle = 'rgba(201,106,27,.14)';
-    x.beginPath();
-    fc.forEach((f, i) => {
-      const j = hist.length + i;
-      i ? x.lineTo(px(j), py(f.wqi_ci_high ?? f.wqi)) : x.moveTo(px(j), py(f.wqi_ci_high ?? f.wqi));
-    });
-    [...fc].reverse().forEach((f, i) => {
-      const j = total - 1 - i;
-      x.lineTo(px(j), py(f.wqi_ci_low ?? f.wqi));
-    });
-    x.closePath(); x.fill();
+  if (fc.length){
+    const top = fc.map((f, i) => [px(hist.length + i), py(num(f.wqi_ci_high) ?? num(f.wqi))]);
+    const bottom = fc.map((f, i) => [px(hist.length + i), py(num(f.wqi_ci_low) ?? num(f.wqi))]).reverse();
+    svg += `<polygon points="${pts([...top, ...bottom])}" fill="rgba(2,132,199,.20)"/>`;
   }
-  // History
-  x.strokeStyle = '#0e5a52'; x.lineWidth = 2.5; x.beginPath();
-  hist.forEach((v, i) => i ? x.lineTo(px(i), py(v)) : x.moveTo(px(i), py(v)));
-  x.stroke();
-  // Forecast (dashed, joined to last observed point)
-  x.strokeStyle = '#c96a1b'; x.setLineDash([6, 4]); x.beginPath();
-  x.moveTo(px(hist.length - 1), py(hist[hist.length - 1]));
-  fc.forEach((f, i) => x.lineTo(px(hist.length + i), py(f.wqi)));
-  x.stroke(); x.setLineDash([]);
-  x.fillStyle = '#0e5a52';
-  x.beginPath(); x.arc(px(hist.length - 1), py(hist[hist.length - 1]), 3.5, 0, 7); x.fill();
-  if (fc.length) {
-    x.fillStyle = '#c96a1b';
-    x.beginPath(); x.arc(px(total - 1), py(fc[fc.length - 1].wqi), 3.5, 0, 7); x.fill();
+  if (hist.length > 1)
+    svg += `<polyline points="${pts(hist.map((v, i) => [px(i), py(v)]))}" fill="none" stroke="#0a7a7c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (fc.length && hist.length){
+    const line = [[px(hist.length - 1), py(hist[hist.length - 1])],
+      ...fc.map((f, i) => [px(hist.length + i), py(num(f.wqi))])];
+    svg += `<polyline points="${pts(line)}" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<circle cx="${px(hist.length - 1)}" cy="${py(hist[hist.length - 1])}" r="4.5" fill="#0a7a7c" stroke="#fff" stroke-width="2"/>`;
+    svg += `<circle cx="${px(total - 1)}" cy="${py(num(fc[fc.length - 1].wqi))}" r="4.5" fill="#0284c7" stroke="#fff" stroke-width="2"/>`;
   }
-  x.fillStyle = '#64716c';
-  x.textAlign = 'left'; x.fillText('30 days ago', padL, H - 10);
-  x.textAlign = 'center'; x.fillText('Today', px(hist.length - 1), H - 10);
-  x.textAlign = 'right'; x.fillText('+' + days + ' days', W - padR, H - 10);
+  svg += `<text x="${padL}" y="${H - 10}" font-size="12" fill="#4d6b74">30 days ago</text>`;
+  if (hist.length)
+    svg += `<text x="${px(hist.length - 1)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="#4d6b74">Today</text>`;
+  svg += `<text x="${W - padR}" y="${H - 10}" text-anchor="end" font-size="12" fill="#4d6b74">+${esc(days)} days</text></svg>`;
+  wrap.innerHTML = svg;
 }
 
+/* Defensive anomaly rendering (fields vary by endpoint). */
+function anomalyHtml(a){
+  const date = a.date || a.created_at || a.detected_at || "";
+  const msg = a.message || a.title || a.description || a.detail ||
+    [a.parameter, a.value != null ? "value " + a.value : "", a.station_name || ""]
+      .filter(Boolean).join(" · ") || "Unusual reading detected.";
+  const where = a.station_name || (a.station_id ? stationName(a.station_id) : "");
+  return `<div class="anomaly"><span class="date">${esc(prettyDate(date))}` +
+    `${where ? " · " + esc(where) : ""}` +
+    `${a.level || a.severity ? " · " + esc(String(a.level || a.severity).toUpperCase()) : ""}</span>` +
+    `${esc(msg)}</div>`;
+}
+function renderAnomalies(el, list, limit, emptyMsg){
+  el.className = list.length ? "" : "empty";
+  el.innerHTML = list.length ? list.slice(0, limit).map(anomalyHtml).join("") : esc(emptyMsg);
+}
+
+/* ---------------- Chat (dashboard + assistant) ---------------- */
 const SUGGESTIONS = [
-  'Is the water safe for bathing here?',
-  'Why is BOD high at this station?',
-  'What does the forecast say for next week?',
+  "Is the water safe for bathing here?",
+  "Why is BOD high at this station?",
+  "What does the forecast say for next week?",
 ];
-$('suggestions').innerHTML = SUGGESTIONS.map(s =>
-  `<button class="suggestion" onclick="askSuggestion(this)">${esc(s)}</button>`).join('');
-function askSuggestion(btn){ $('q').value = btn.textContent; ask(); }
-
-async function ask(){
-  const q = $('q').value.trim();
+function renderSuggestions(elId, inputId, btnId, stationId){
+  $(elId).innerHTML = SUGGESTIONS.map(s =>
+    `<button class="suggestion" type="button">${esc(s)}</button>`).join("");
+  $(elId).querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => {
+    $(inputId).value = b.textContent; ask(inputId, btnId, stationId);
+  }));
+}
+async function ask(inputId, btnId, stationSelectId){
+  const q = $(inputId).value.trim();
   if (!q) return;
-  $('q').value = '';
-  $('suggestions').style.display = 'none';
-  $('chatlog').innerHTML += `<div class="msg user">${esc(q)}</div>`;
-  $('chatlog').scrollTop = 1e9;
-  $('askBtn').disabled = true;
+  $(inputId).value = "";
+  const logId = inputId === "dashQ" ? "dashChatlog" : "asstChatlog";
+  const log = $(logId);
+  log.innerHTML += `<div class="msg user">${esc(q)}</div>`;
+  log.scrollTop = 1e9;
+  const btn = $(btnId); btn.disabled = true; btn.textContent = "Thinking…";
   try {
-    const d = await api('/api/chat', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question: q, station_id: $('station').value}),
-    });
+    const d = await api("/api/chat", {method:"POST", body: JSON.stringify({
+      question: q, station_id: $(stationSelectId).value || null})});
     const sources = (d.sources || []).map(s =>
-      `<span class="src-chip">${esc(s.source)}</span>`).join('');
-    $('chatlog').innerHTML +=
-      `<div class="msg ai">${esc(d.answer)}` +
-      (sources ? `<div class="sources">${sources}</div>` : '') +
-      `<div class="mode">${esc(d.mode)}</div></div>`;
+      `<span class="src-chip">${esc(s.source || "source")}${s.heading ? " · " + esc(s.heading) : ""}</span>`).join("");
+    log.innerHTML += `<div class="msg ai">${esc(d.answer || "")}` +
+      (sources ? `<div class="sources">${sources}</div>` : "") +
+      (d.mode ? `<div class="mode">${esc(d.mode)}</div>` : "") + `</div>`;
+    if (currentUser && currentView === "assistant") loadHistory();
   } catch (e) {
-    $('chatlog').innerHTML +=
-      '<div class="msg err">Could not reach the backend. Start the Python server and try again.</div>';
+    log.innerHTML += `<div class="msg err">${esc(e.message || "Could not reach the backend.")}</div>`;
   } finally {
-    $('askBtn').disabled = false;
-    $('chatlog').scrollTop = 1e9;
+    btn.disabled = false; btn.textContent = "Ask"; log.scrollTop = 1e9;
   }
 }
-$('station').onchange = refresh;
-$('days').onchange = refresh;
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+$("dashAskBtn").addEventListener("click", () => ask("dashQ", "dashAskBtn", "station"));
+$("asstAskBtn").addEventListener("click", () => ask("asstQ", "asstAskBtn", "asstStation"));
+$("dashQ").addEventListener("keydown", e => { if (e.key === "Enter") ask("dashQ", "dashAskBtn", "station"); });
+$("asstQ").addEventListener("keydown", e => { if (e.key === "Enter") ask("asstQ", "asstAskBtn", "asstStation"); });
+renderSuggestions("suggestions", "dashQ", "dashAskBtn", "station");
+renderSuggestions("asstSuggestions", "asstQ", "asstAskBtn", "asstStation");
+
+async function loadHistory(){
+  const box = $("chatHistory");
+  if (!currentUser){
+    $("historySub").textContent = "Sign in to save and revisit your conversations.";
+    box.innerHTML = '<button class="btn ghost" id="histSignIn">Sign in to view history</button>';
+    $("histSignIn").addEventListener("click", () => showView("account"));
+    return;
+  }
+  $("historySub").textContent = "Your saved conversations with the assistant, newest first.";
+  box.innerHTML = '<p class="empty"><span class="spinner"></span>Loading history…</p>';
+  try {
+    const d = await api("/api/my/chat-history");
+    const hist = d.history || [];
+    box.innerHTML = hist.length ? hist.map(h =>
+      `<div class="history-item"><div class="q">${esc(h.question)}</div>` +
+      `<div class="a">${esc(h.answer)}</div>` +
+      `<div class="meta-line">${esc(h.station_id ? stationName(h.station_id) : "General")}` +
+      `${h.created_at ? " · " + esc(prettyDateTime(h.created_at)) : ""}</div></div>`).join("")
+      : '<p class="empty">No saved conversations yet. Ask the assistant something above.</p>';
+  } catch (e) {
+    box.innerHTML = `<p class="empty">Could not load chat history: ${esc(e.message)}</p>`;
+  }
+}
+
+/* ---------------- My alerts / subscriptions ---------------- */
+async function toggleSubscription(sid, turnOn){
+  try {
+    if (turnOn){
+      await api("/api/subscriptions", {method:"POST", body: JSON.stringify({station_id: sid})});
+      subscriptions.add(String(sid));
+      toast("Subscribed to " + stationName(sid) + " alerts.");
+    } else {
+      await api("/api/subscriptions/" + encodeURIComponent(sid), {method:"DELETE"});
+      subscriptions.delete(String(sid));
+      toast("Unsubscribed from " + stationName(sid) + ".");
+    }
+    renderAuthUI();
+    return true;
+  } catch (e) {
+    toast(e.message || "Could not update subscription.");
+    return false;
+  }
+}
+async function loadAlertsView(){
+  const gate = $("alertsGate"), content = $("alertsContent");
+  if (!currentUser){ gate.hidden = false; content.hidden = true; return; }
+  gate.hidden = true; content.hidden = false;
+  // Subscriptions list
+  try {
+    const d = await api("/api/subscriptions");
+    subscriptions = new Set((d.subscriptions || []).map(String));
+  } catch (e) { /* keep known set */ }
+  $("subList").innerHTML = stations.length ? stations.map(s => {
+    const on = subscriptions.has(String(s.station_id));
+    return `<div class="sub-row"><div><div class="nm">${esc(s.station_name)}</div>` +
+      `<div class="st">${esc(s.state || "")}${s.latest_wqi != null ?
+        ` · WQI ${esc(s.latest_wqi)} (${esc(s.latest_category || "")})` : ""}</div></div>` +
+      `<button class="toggle ${on ? "on" : ""}" data-sub="${esc(s.station_id)}" ` +
+      `aria-label="Toggle alerts for ${esc(s.station_name)}" aria-pressed="${on}"></button></div>`;
+  }).join("") : '<p class="empty">No stations available yet.</p>';
+  $("subList").querySelectorAll("[data-sub]").forEach(btn =>
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const ok = await toggleSubscription(btn.dataset.sub, !btn.classList.contains("on"));
+      if (ok) loadAlertsView(); else btn.disabled = false;
+    }));
+  // Alerts list
+  $("myAlerts").innerHTML = '<p class="empty"><span class="spinner"></span>Loading alerts…</p>';
+  try {
+    const d = await api("/api/my/alerts");
+    const alerts = d.alerts || [];
+    $("myAlerts").innerHTML = alerts.length ? alerts.map(a => {
+      const lvl = String(a.level || "info").toLowerCase();
+      return `<div class="alert-item ${esc(lvl)} ${a.is_read ? "" : "unread"}">` +
+        `<div class="t">${a.is_read ? "" : '<span class="unread-dot"></span>'}` +
+        `${esc(a.title || "Water quality alert")}<span class="lvl ${esc(lvl)}">${esc(lvl)}</span></div>` +
+        `<div class="m">${esc(a.message || "")}</div>` +
+        `<div class="meta-line">${esc(a.station_name || stationName(a.station_id))}` +
+        `${a.source ? " · " + esc(a.source) : ""}` +
+        `${a.created_at ? " · " + esc(prettyDateTime(a.created_at)) : ""}</div></div>`;
+    }).join("") : '<p class="empty">No alerts yet. Subscribe to a station and alerts will appear here.</p>';
+  } catch (e) {
+    $("myAlerts").innerHTML = `<p class="empty">Could not load alerts: ${esc(e.message)}</p>`;
+  }
+  updateDashSubscribeBtn();
+}
+
+/* ---------------- Admin ---------------- */
+function fmtRange(r){
+  if (!r) return "—";
+  if (typeof r === "string") return r;
+  if (Array.isArray(r)) return r.map(x => prettyDate(x) || x).join(" → ");
+  if (typeof r === "object"){
+    const a = r.start || r.from || r.min, b = r.end || r.to || r.max;
+    if (a || b) return [prettyDate(a) || a, prettyDate(b) || b].filter(Boolean).join(" → ");
+    return Object.values(r).join(" → ");
+  }
+  return String(r);
+}
+async function loadAdmin(){
+  const gate = $("adminGate"), content = $("adminContent");
+  if (!currentUser || currentUser.role !== "admin"){
+    gate.hidden = false; content.hidden = true; return;
+  }
+  gate.hidden = true; content.hidden = false;
+  if (stations.length) $("bcStation").innerHTML = stationOptions($("bcStation").value || $("station").value);
+
+  try {
+    const s = await api("/api/admin/stats");
+    const stats = [
+      [s.total_users, "Total users"], [s.active_users, "Active users"],
+      [s.total_stations, "Stations"],
+      [s.dataset_rows != null ? Number(s.dataset_rows).toLocaleString("en-IN") : null, "Dataset rows"],
+      [s.total_subscriptions, "Subscriptions"], [s.total_broadcasts, "Broadcasts sent"],
+    ];
+    $("adminStats").innerHTML = stats.map(([n, l]) =>
+      `<div class="stat"><div class="n">${esc(n == null ? "—" : n)}</div><div class="l">${esc(l)}</div></div>`).join("");
+    $("adminStatsSub").textContent = "Dataset coverage: " + fmtRange(s.date_range);
+    const metrics = s.metrics_summary || [];
+    $("metricsBody").innerHTML = metrics.length ? metrics.map(m =>
+      `<tr><td style="font-weight:700">${esc(m.target)}</td><td>${esc(m.best_model)}</td>` +
+      `<td>${esc(m.rmse)}</td><td>${esc(m.r2)}</td></tr>`).join("")
+      : '<tr><td colspan="4" class="empty">No model metrics available.</td></tr>';
+  } catch (e) {
+    $("adminStats").innerHTML = `<p class="empty">Could not load statistics: ${esc(e.message)}</p>`;
+    $("metricsBody").innerHTML = '<tr><td colspan="4" class="empty">Metrics unavailable.</td></tr>';
+  }
+
+  try {
+    const d = await api("/api/admin/users");
+    const users = d.users || [];
+    $("usersBody").innerHTML = users.length ? users.map(u =>
+      `<tr><td style="font-weight:700">${esc(u.name)}</td><td>${esc(u.email)}</td>` +
+      `<td><span class="role-badge ${u.role === "admin" ? "admin" : ""}">${esc(u.role || "user")}</span></td>` +
+      `<td>${esc(u.subscriptions_count == null ? 0 : u.subscriptions_count)}</td>` +
+      `<td>${esc(prettyDate(u.created_at) || "—")}</td>` +
+      `<td class="${u.is_active ? "status-on" : "status-off"}">${u.is_active ? "Active" : "Inactive"}</td>` +
+      `<td><button class="btn ${u.is_active ? "danger" : "ghost"} small" data-toggle-user="${esc(u.id)}">` +
+      `${u.is_active ? "Deactivate" : "Activate"}</button></td></tr>`).join("")
+      : '<tr><td colspan="7" class="empty">No registered users yet.</td></tr>';
+    $("usersBody").querySelectorAll("[data-toggle-user]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          const r = await api("/api/admin/users/" + encodeURIComponent(btn.dataset.toggleUser) +
+            "/toggle-active", {method:"POST"});
+          toast((r.user && r.user.name ? r.user.name : "User") +
+            (r.user && r.user.is_active ? " activated." : " deactivated."));
+          loadAdmin();
+        } catch (e) { toast(e.message); btn.disabled = false; }
+      }));
+  } catch (e) {
+    $("usersBody").innerHTML = `<tr><td colspan="7" class="empty">Could not load users: ${esc(e.message)}</td></tr>`;
+  }
+
+  try {
+    const d = await api("/api/admin/anomalies");
+    renderAnomalies($("adminAnomalies"), d.anomalies || [], 10,
+      "No recent anomalies across stations.");
+  } catch (e) {
+    $("adminAnomalies").innerHTML = `<p class="empty">Could not load anomalies: ${esc(e.message)}</p>`;
+  }
+}
+$("broadcastForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  formError("broadcastError", ""); formError("broadcastOk", "");
+  const btn = $("broadcastBtn"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const d = await api("/api/admin/broadcast", {method:"POST", body: JSON.stringify({
+      station_id: $("bcStation").value,
+      title: $("bcTitle").value.trim(),
+      message: $("bcMessage").value.trim(),
+      level: $("bcLevel").value})});
+    const ok = $("broadcastOk");
+    ok.textContent = "Broadcast sent to " + (d.recipients == null ? "subscribers" : d.recipients + " recipient(s)") + ".";
+    ok.style.display = "block";
+    $("bcTitle").value = ""; $("bcMessage").value = "";
+    toast("Broadcast sent.");
+  } catch (err) { formError("broadcastError", err.message); }
+  finally { btn.disabled = false; btn.textContent = "Send broadcast"; }
+});
+
+/* ---------------- Init ---------------- */
+$("station").addEventListener("change", refresh);
+$("days").addEventListener("change", refresh);
+$("asstStation").addEventListener("change", () => {
+  if ($("station").value !== $("asstStation").value){
+    $("station").value = $("asstStation").value; refresh();
+  }
+});
+renderAuthUI();
+loadHealth();
+restoreSession();
 loadStations();
 </script>
 </body>

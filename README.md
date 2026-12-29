@@ -35,6 +35,62 @@ the Namami Gange app idea from the resume. Python FastAPI = ML/RAG
 ecosystem lives in Python; FastAPI gives typed APIs + auto docs. Keeping
 one Python backend avoids splitting ML logic across two servers.
 
+
+## Theme — blue-green glass (water / Ganga)
+
+Both the React Native app and the web preview use a blue-green water
+theme with glassmorphism: frosted translucent cards over an aqua → teal →
+deep-blue gradient with subtle wave accents, like looking at river water
+through glass. Status colours stay muted and readable (government
+monitoring-dashboard feel, no emoji overload). Shared design tokens live
+in `mobile/src/theme.js`; the web preview mirrors the same system in CSS
+(`backdrop-filter: blur`).
+
+## User accounts + Admin panel
+
+Total working product, not just a dashboard: citizens create an account,
+subscribe to stations and receive alerts; admins manage users and
+broadcast advisories.
+
+**Demo accounts** (seeded automatically on first run, demo only):
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@namamigange.in` | `Admin@123` |
+| Citizen | `citizen@namamigange.in` | `Citizen@123` |
+
+**Access model (deliberate decision):** the dashboard, forecast and chat
+answers are **public** — anyone should be able to check whether Ganga
+water is safe today without an account. Login is required only for
+personal features: station alert subscriptions, My Alerts, saved chat
+history, and the admin panel.
+
+**User flow:** Register (create account) → login → subscribe to stations
+(e.g. Varanasi) → My Alerts shows live generated alerts for subscribed
+stations (threshold breaches + ML anomalies) plus admin broadcasts →
+chat questions are saved to personal chat history → profile + logout.
+
+**Admin flow:** login as admin → Admin panel: total/active users,
+stations, dataset stats, model metrics summary (best model + RMSE/R² per
+target), user list with activate/deactivate (deactivated users cannot
+log in and their tokens stop working), broadcast an alert to all
+subscribers of a station (stored in DB, appears in their My Alerts),
+recent anomalies across all 14 stations.
+
+**Security implementation** (`app/accounts.py`, stdlib only):
+- SQLite database `data/app.db` (gitignored — contains password hashes,
+  never commit it). Tables: users, subscriptions, alerts, chat_history,
+  revoked_tokens.
+- Passwords hashed with **PBKDF2-HMAC-SHA256**, 200k iterations, per-user
+  random salt (`hashlib.pbkdf2_hmac`). Plain passwords never stored.
+- **Signed tokens** (base64url JSON + HMAC-SHA256 signature, minimal-JWT
+  style), 7-day expiry, logout revokes the token id server-side.
+- Secret from env `NAMAMI_SECRET` (dev default in code — change in
+  production, see `.env.example`).
+- Role check on every admin endpoint (normal user → `403`), validation
+  with clear error messages, generic "invalid email or password" (no
+  user enumeration), duplicate email → `409`.
+
 ## Dataset — honest labelling
 
 ⚠️ **Synthetic demo data, NOT real CPCB data.** `data/ganga_water_quality.csv`
@@ -141,27 +197,52 @@ python3 -m unittest discover -s tests -v
 | `GET /api/stations/{id}/forecast?days=7` | 1–30 day forecast + confidence interval |
 | `GET /api/stations/{id}/anomalies` | rolling z-score anomalies, last year |
 | `GET /api/metrics` | real model evaluation metrics |
-| `POST /api/chat` | `{question, station_id}` → RAG answer + sources + mode |
+| `POST /api/chat` | `{question, station_id}` → RAG answer + sources + mode (public; Bearer token also saves to chat history) |
+| `POST /api/auth/register` | create account `{name,email,password}` → `{token,user}` (201) |
+| `POST /api/auth/login` | `{email,password}` → `{token,user}` |
+| `GET /api/auth/me` | Bearer → profile + subscriptions |
+| `POST /api/auth/logout` | Bearer → revokes token |
+| `GET/POST /api/subscriptions` | Bearer → list / subscribe `{station_id}` |
+| `DELETE /api/subscriptions/{station_id}` | Bearer → unsubscribe |
+| `GET /api/my/alerts` | Bearer → broadcast + generated alerts for subscribed stations |
+| `POST /api/my/alerts/{id}/read` | Bearer → mark alert read |
+| `GET /api/my/chat-history` | Bearer → saved chat Q&A |
+| `GET /api/admin/stats` | admin → users/stations/dataset/metrics summary |
+| `GET /api/admin/users` | admin → user list (no password hashes) |
+| `POST /api/admin/users/{id}/toggle-active` | admin → activate/deactivate user |
+| `POST /api/admin/broadcast` | admin → alert to station subscribers |
+| `GET /api/admin/anomalies` | admin → recent anomalies, all stations |
 
 ## Project structure
 
 ```
 namami-gange-ai/
 ├── app/            Python backend: main.py (FastAPI), server.py (stdlib),
-│                   service.py, data.py, wqi.py, ml.py, forecast.py,
-│                   rag.py, llm.py, static/index.html (web preview fallback)
-├── mobile/         React Native Expo app: App.js, src/api.js,
+│                   service.py, accounts.py (auth/admin/SQLite), data.py,
+│                   wqi.py, ml.py, forecast.py, rag.py, llm.py,
+│                   static/index.html (glass web app: dashboard+auth+admin)
+├── mobile/         React Native Expo app: App.js (tabs: Dashboard/Alerts/
+│                   Assistant/Account+Admin), src/api.js, src/theme.js,
 │                   src/components/ForecastChart.js, ChatBox.js
 ├── data/           ganga_water_quality.csv (25,564 rows) + DATA_DICTIONARY.md
 ├── knowledge/      12 RAG docs + EVAL_QUESTIONS.md
 ├── scripts/        generate_dataset.py, train_models.py
 ├── models/         models.pkl (trained best models)
 ├── results/        metrics.json (real computed metrics)
-├── tests/          unittest suite (WQI, dataset, forecast, ML, RAG)
+├── tests/          unittest suite (WQI, dataset, forecast, ML, RAG, auth/admin)
 ├── run.py  requirements.txt  .env.example  Dockerfile
 ```
 
 ## Interview talking points
+
+- **Why public dashboard + login for personal features?** Water safety is
+  public information; accounts exist for subscriptions/alerts/history.
+  This mirrors real citizen-service design (open data, personal alerts).
+- **Auth from stdlib:** PBKDF2 salted hashing + HMAC-signed expiring
+  tokens + server-side revocation on logout; role-based admin guard on
+  every admin route. No auth library needed to explain the fundamentals.
+- **Admin broadcast → user alerts** is the same pipeline real advisories
+  use; SMS/push (Twilio/FCM) is one delivery layer on top of stored alerts.
 
 - **Why time-based split?** Random split leaks future weather/pollution
   patterns into training and inflates R². Last-20%-dates test mimics
